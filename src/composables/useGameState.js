@@ -3411,12 +3411,6 @@ export function useGameState() {
     bumpAchievementCounter('crisesStarted')
   }
 
-  // 引导期手动跳过等待 | 立即触发首危机 QTE
-  function forceStartCrisis() {
-    if (!firstCrisisPending.value) return
-    startCrisis()
-  }
-
   function resolveCrisis(silent = false) {
     if (!isCrisis.value) return
 
@@ -7441,7 +7435,6 @@ export function useGameState() {
     completeAscensionCinematic,
     restartEpoch,
     completeEpochRebirth,
-    forceStartCrisis,
     startChallenge,
     exitChallenge,
     completeChallenge,

@@ -206,7 +206,6 @@ const {
   epochMemoirStats,
   epochRebirth,
   completeEpochRebirth,
-  forceStartCrisis,
   lifetimeRootEarned,
   lifetimeOriginEarned,
   ascensionNotice,
@@ -496,7 +495,7 @@ const coachingGuideLive = computed(() => {
   const quest = mainQuestCard.value
   const questId = quest?.id ?? null
 
-  // 首次危机待发 | 等待爆发期间静默全部引导悬浮框 | 避免遮挡面板预警
+  // 首次危机待发 | 等待爆发期间静默全部引导悬浮框 | 保持面板倒计时专注
   if (firstCrisisPending.value) return null
   // 接管任务倒计时 | 爆发前同样静默
   if (questId === 'takeover' && !isCrisis.value) return null
@@ -2524,9 +2523,7 @@ onBeforeUnmount(() => {
         :completed="mainQuestCompleted"
         :total="mainQuestCount"
         :tracking="questTracking"
-        :first-crisis="firstCrisisPending"
         @toggle-tracking="setQuestTracking(!questTracking)"
-        @force-crisis="forceStartCrisis"
       />
     </div>
 
