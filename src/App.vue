@@ -2177,6 +2177,7 @@ onBeforeUnmount(() => {
       type="button"
       class="speedrun-launch speedrun-launch--active"
       data-guide="speedrun-exit"
+      aria-label="退出极速模式"
       @click="exitSpeedrunMode"
     >
       <span class="speedrun-launch__glyph" aria-hidden="true">
@@ -2195,6 +2196,7 @@ onBeforeUnmount(() => {
       class="speedrun-launch"
       :class="{ 'speedrun-launch--calm': reducedMotion }"
       data-guide="speedrun-open"
+      aria-label="极速体验模式"
       @click="speedrunConfirmOpen = true"
     >
       <span class="speedrun-launch__glyph" aria-hidden="true">
@@ -3777,25 +3779,25 @@ onBeforeUnmount(() => {
               </li>
             </ul>
           </div>
-          <div class="speedrun-confirm__actions">
-            <button
-              type="button"
-              class="speedrun-confirm__btn speedrun-confirm__btn--primary"
-              @click="confirmSpeedrunStart"
-            >
-              确认启动
-            </button>
-            <button
-              ref="speedrunConfirmCancelEl"
-              type="button"
-              class="speedrun-confirm__btn"
-              @click="speedrunConfirmOpen = false"
-            >
-              取消
-            </button>
-          </div>
-          <p class="speedrun-confirm__foot">开启会备份当前存档并清空进度 | 退出后自动还原</p>
         </div>
+        <div class="speedrun-confirm__actions">
+          <button
+            type="button"
+            class="speedrun-confirm__btn speedrun-confirm__btn--primary"
+            @click="confirmSpeedrunStart"
+          >
+            确认启动
+          </button>
+          <button
+            ref="speedrunConfirmCancelEl"
+            type="button"
+            class="speedrun-confirm__btn"
+            @click="speedrunConfirmOpen = false"
+          >
+            取消
+          </button>
+        </div>
+        <p class="speedrun-confirm__foot">开启会备份当前存档并清空进度 | 退出后自动还原</p>
       </section>
     </div>
   </Transition>

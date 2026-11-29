@@ -280,7 +280,7 @@
 /* 内容滚动体 | 小屏内容超长时内部优雅滚动 */
 .speedrun-confirm__body {
   min-height: 0;
-  padding: 1.1rem 1.25rem 1rem;
+  padding: 1.1rem 1.25rem 0.55rem;
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
@@ -302,6 +302,7 @@
 .speedrun-confirm__scan {
   position: absolute;
   inset: 0;
+  pointer-events: none;
   background: linear-gradient(
     180deg,
     transparent,
@@ -411,10 +412,13 @@
   letter-spacing: 0.1em;
 }
 
+/* 操作区钉底 | 位于滚动体外 确认按钮恒可见 */
 .speedrun-confirm__actions {
   display: flex;
+  flex-shrink: 0;
   gap: 0.6rem;
-  margin-top: 1rem;
+  margin-top: 0;
+  padding: 0.9rem 1.25rem 0.3rem;
 }
 
 .speedrun-confirm__btn {
@@ -459,7 +463,9 @@
 }
 
 .speedrun-confirm__foot {
-  margin: 0.65rem 0 0;
+  flex-shrink: 0;
+  margin: 0;
+  padding: 0.5rem 1.25rem 1rem;
   color: rgba(148, 163, 184, 0.6);
   font-size: 8px;
   letter-spacing: 0.1em;
@@ -512,25 +518,37 @@
 }
 
 @media (max-width: 768px) {
+  /* 圆形悬浮钮 | 只留火箭图标 | 右缘悬浮列 主线抽屉右移让位 零重叠 */
   .speedrun-launch {
-    right: 0.6rem;
-    bottom: calc(76px + env(safe-area-inset-bottom, 0px));
-    padding: 0.45rem 0.65rem;
-    gap: 0.45rem;
+    right: 8px;
+    bottom: calc(78px + env(safe-area-inset-bottom, 0px));
+    z-index: 85;
+    width: 42px;
+    height: 42px;
+    padding: 0;
+    gap: 0;
+    justify-content: center;
+    clip-path: none;
+    border-radius: 50%;
+    pointer-events: auto;
+    touch-action: manipulation;
   }
 
   .speedrun-launch__glyph {
-    width: 27px;
-    height: 27px;
+    width: 42px;
+    height: 42px;
+    border: none;
+    background: transparent;
   }
 
-  .speedrun-launch__label {
-    font-size: 10.5px;
-    letter-spacing: 0.12em;
-  }
-
-  .speedrun-launch__meta {
+  .speedrun-launch__copy,
+  .speedrun-launch__tag {
     display: none;
+  }
+
+  .speedrun-launch__stop {
+    width: 10px;
+    height: 10px;
   }
 
   .speedrun-confirm {
@@ -538,7 +556,15 @@
   }
 
   .speedrun-confirm__body {
-    padding: 0.9rem 0.95rem 0.85rem;
+    padding: 0.9rem 0.95rem 0.5rem;
+  }
+
+  .speedrun-confirm__actions {
+    padding: 0.7rem 0.95rem 0.25rem;
+  }
+
+  .speedrun-confirm__foot {
+    padding: 0.4rem 0.95rem 0.85rem;
   }
 
   .speedrun-confirm__title {

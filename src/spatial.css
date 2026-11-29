@@ -198,11 +198,11 @@
   display: inline-flex;
   align-items: baseline;
   gap: 0.4rem;
-  border: 1px solid rgba(34, 211, 238, 0.24);
+  border: 1px solid var(--site-border);
   background: rgba(3, 14, 24, 0.58);
-  padding: 0.28rem 0.6rem;
+  padding: calc(0.28rem * var(--site-space, 1)) calc(0.6rem * var(--site-space, 1));
   color: #64748b;
-  font-size: 9px;
+  font-size: calc(9px * var(--site-type, 1));
   letter-spacing: 0.12em;
 }
 
@@ -2408,10 +2408,10 @@
     gap: 0.45rem;
   }
 
-  /* 主线面板改为底部折叠抽屉 | 默认收起 | 释放中央核心区域 */
+  /* 主线面板改为底部折叠抽屉 | 默认收起 | 释放中央核心区域 | 右侧留出急速悬浮钮列 */
   .spatial-rail .main-quest--compact {
     position: fixed;
-    right: 0.55rem;
+    right: 62px;
     bottom: calc(62px + env(safe-area-inset-bottom, 0px) + 0.45rem);
     left: 0.55rem;
     z-index: 66;
