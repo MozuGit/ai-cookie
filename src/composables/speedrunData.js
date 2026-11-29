@@ -22,6 +22,18 @@ export const SPEEDRUN_TUNING = {
   collapseThreshold: '1e100',
   restartThreshold: '1e200',
   originGift: 1000,
+  // 数据协议矩阵 | 节点加成 x20 | 合成成本减半 | 总等级系数 x10
+  matrixEffectScale: 20,
+  matrixCostScale: 0.5,
+  matrixLevelCoefficientScale: 10,
+  // 架构升级站 | 价格增长 x1.5 | 基础产出与离线收益每级翻倍
+  architectureCostGrowth: 1.5,
+  architectureGainScale: 2,
+  // 神经矩阵 | 核心源码消耗 /10 | 节点加成翻倍
+  neuralCostDivisor: 10,
+  neuralEffectScale: 2,
+  // 算法升级 | 价格压至极低 | 两次点击买满
+  algorithmCostScale: 0.000001,
 }
 
 export const SPEEDRUN_PHASES = [

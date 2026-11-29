@@ -928,9 +928,13 @@ function clampGameMultiplier(value) {
   return Math.min(value, MAX_GAME_MULTIPLIER)
 }
 
-function getArchitectureLevelCost(baseCost, level) {
+function getArchitectureLevelCost(
+  baseCost,
+  level,
+  growth = ARCHITECTURE_COST_GROWTH,
+) {
   const normalized = Math.max(0, Math.floor(Number(level) || 0))
-  const raw = baseCost * Math.pow(ARCHITECTURE_COST_GROWTH, normalized)
+  const raw = baseCost * Math.pow(growth, normalized)
   if (!Number.isFinite(raw)) return MAX_GAME_MULTIPLIER
   return Math.max(baseCost, Math.min(MAX_GAME_MULTIPLIER, Math.floor(raw)))
 }
@@ -992,6 +996,53 @@ export function useGameState() {
     forcedChallenge: bootSpeedrunState.forcedChallenge,
     originGift: bootSpeedrunState.originGift,
   })
+  // 极速模式面板增强系数 | 非急速全部回落 1
+  const speedrunMatrixEffectScale = computed(() =>
+    isSpeedrunMode.value ? SPEEDRUN_TUNING.matrixEffectScale : 1,
+  )
+  const speedrunMatrixCostScale = computed(() =>
+    isSpeedrunMode.value ? SPEEDRUN_TUNING.matrixCostScale : 1,
+  )
+  const speedrunMatrixLevelCoefficient = computed(() =>
+    isSpeedrunMode.value ? SPEEDRUN_TUNING.matrixLevelCoefficientScale : 1,
+  )
+  const speedrunArchitectureGrowth = computed(() =>
+    isSpeedrunMode.value
+      ? SPEEDRUN_TUNING.architectureCostGrowth
+      : ARCHITECTURE_COST_GROWTH,
+  )
+  const speedrunArchitectureGainScale = computed(() =>
+    isSpeedrunMode.value ? SPEEDRUN_TUNING.architectureGainScale : 1,
+  )
+  const speedrunNeuralCostDivisor = computed(() =>
+    isSpeedrunMode.value ? SPEEDRUN_TUNING.neuralCostDivisor : 1,
+  )
+  const speedrunNeuralEffectScale = computed(() =>
+    isSpeedrunMode.value ? SPEEDRUN_TUNING.neuralEffectScale : 1,
+  )
+  const speedrunAlgorithmCostScale = computed(() =>
+    isSpeedrunMode.value ? SPEEDRUN_TUNING.algorithmCostScale : 1,
+  )
+  // 线性节点加成按极速系数放大 | 乘法节点放大倍率增量
+  function scaledMatrixEffect(perLevel) {
+    return perLevel * speedrunMatrixEffectScale.value
+  }
+  function scaledMatrixFactor(baseFactor) {
+    return 1 + (baseFactor - 1) * speedrunMatrixEffectScale.value
+  }
+  const matrixLogicGateCap = computed(() =>
+    Math.min(0.8, MATRIX_LG_DISCOUNT_CAP * speedrunMatrixEffectScale.value),
+  )
+  function algorithmEffectiveCost(baseCost) {
+    const scale = speedrunAlgorithmCostScale.value
+    if (!(scale < 1)) return baseCost
+    return Math.max(1, Math.floor(Number(baseCost) * scale))
+  }
+  function neuralEffectiveCost(baseCost) {
+    const divisor = speedrunNeuralCostDivisor.value
+    if (!(divisor > 1)) return baseCost
+    return Math.max(1, Math.floor(Number(baseCost) / divisor))
+  }
   const speedrunNotice = ref(null)
   // 停滞温和提示计数 | 状态层只计数 | App 层监听后推送系统日志 不代发资源
   const speedrunStallHint = ref(0)
@@ -1253,7 +1304,10 @@ export function useGameState() {
 
   const outputMultiplier = computed(() =>
     clampGameMultiplier(
-      Math.pow(ARCHITECTURE_OUTPUT_FACTOR, architectureLevels.algorithmPatent),
+      Math.pow(
+        ARCHITECTURE_OUTPUT_FACTOR * speedrunArchitectureGainScale.value,
+        architectureLevels.algorithmPatent,
+      ),
     ),
   )
 
@@ -1300,38 +1354,47 @@ export function useGameState() {
 
   const matrixKeepServerRatio = computed(() => {
     if (!matrixNodeLit('source-3')) return 0
-    return matrixNodeLit('source-6') ? 0.2 : 0.1
+    const base = matrixNodeLit('source-6') ? 0.2 : 0.1
+    return base * speedrunNeuralEffectScale.value
   })
 
   const topologySourceMultiplier = computed(() => {
+    const scale = speedrunNeuralEffectScale.value
     let bonus = 0
-    if (matrixNodeLit('source-1')) bonus += 0.2
+    if (matrixNodeLit('source-1')) bonus += 0.2 * scale
     if (matrixNodeLit('source-2') && highestCompute.value.gt(1)) {
-      bonus += Math.max(0, Math.floor(highestCompute.value.log10())) * 0.0025
+      bonus += Math.max(0, Math.floor(highestCompute.value.log10())) * 0.0025 * scale
     }
-    return 1 + (matrixNodeLit('source-6') ? bonus * 2 : bonus)
+    return 1 + (matrixNodeLit('source-6') ? bonus * Math.pow(2, scale) : bonus)
   })
 
   const topologyCpsMultiplier = computed(() => {
+    const scale = speedrunNeuralEffectScale.value
     let multiplier = 1
-    if (matrixNodeLit('compute-1')) multiplier *= 1.5
-    if (matrixNodeLit('compute-4')) multiplier *= 2
+    if (matrixNodeLit('compute-1')) multiplier *= 1 + 0.5 * scale
+    if (matrixNodeLit('compute-4')) multiplier *= 1 + 1 * scale
     return multiplier
   })
 
   const topologyMilestoneDivisor = computed(() =>
-    matrixNodeLit('compute-3') ? 20 : 25,
+    matrixNodeLit('compute-3')
+      ? Math.max(1, 25 - 5 * speedrunNeuralEffectScale.value)
+      : 25,
   )
 
   const topologyClickMultiplier = computed(() =>
-    matrixNodeLit('compute-2') ? 2 : 1,
+    matrixNodeLit('compute-2') ? 1 + 1 * speedrunNeuralEffectScale.value : 1,
   )
 
   const coreSourceComputeMultiplier = computed(() => {
     const amount = clampGameAmount(coreSource.value)
     if (!(amount > 1)) return 1
     const bonus = Math.max(0, Math.log10(amount)) * 0.01
-    return 1 + bonus * (matrixNodeLit('compute-6') ? 5 : 1)
+    return (
+      1 +
+      bonus *
+        (matrixNodeLit('compute-6') ? 5 * speedrunNeuralEffectScale.value : 1)
+    )
   })
 
   const radarUnlocked = computed(
@@ -1577,7 +1640,7 @@ export function useGameState() {
     () =>
       priceMultiplier.value *
       speedrunPriceFactor.value *
-      (1 - Math.min(MATRIX_LG_DISCOUNT_CAP, MATRIX_LG_DISCOUNT_PER_LEVEL * readMatrixLevel('logicGate'))),
+      (1 - Math.min(matrixLogicGateCap.value, scaledMatrixEffect(MATRIX_LG_DISCOUNT_PER_LEVEL) * readMatrixLevel('logicGate'))),
   )
 
   const architecturePriceReductionPercent = computed(() =>
@@ -1841,12 +1904,16 @@ export function useGameState() {
   }
 
   const matrixTensorSpeed = computed(() => {
-    const speed = 1 + MATRIX_TENSOR_SPEED_PER_LEVEL * readMatrixLevel('tensorCore')
+    const speed =
+      1 + scaledMatrixEffect(MATRIX_TENSOR_SPEED_PER_LEVEL) * readMatrixLevel('tensorCore')
     return Math.round(speed * 10) / 10
   })
 
   const matrixAutoClickRate = computed(
-    () => matrixAutoClickLevel.value * matrixTensorSpeed.value,
+    () =>
+      matrixAutoClickLevel.value *
+      speedrunMatrixEffectScale.value *
+      matrixTensorSpeed.value,
   )
 
   const effectiveAutoClickRate = computed(() =>
@@ -1863,8 +1930,8 @@ export function useGameState() {
 
   // 协议矩阵全局乘区 | 仅由 C 卷积核 与 SA 超级对齐 提供
   const matrixMultiplier = computed(() =>
-    bigPow(1.5, readMatrixLevel('convolution')).mul(
-      bigPow(2, readMatrixLevel('superAlignment')),
+    bigPow(scaledMatrixFactor(1.5), readMatrixLevel('convolution')).mul(
+      bigPow(scaledMatrixFactor(2), readMatrixLevel('superAlignment')),
     ),
   )
 
@@ -1873,13 +1940,17 @@ export function useGameState() {
   )
 
   const challengeRewardMultiplier = computed(
-    () => 1 + MATRIX_RL_REWARD_PER_LEVEL * readMatrixLevel('reinforcement'),
+    () =>
+      1 +
+      scaledMatrixEffect(MATRIX_RL_REWARD_PER_LEVEL) *
+        readMatrixLevel('reinforcement'),
   )
 
   const serverMilestoneReduction = computed(() =>
     Math.min(
-      MATRIX_AGI_REDUCTION_CAP,
-      MATRIX_AGI_REDUCTION_PER_LEVEL * readMatrixLevel('agi'),
+      MATRIX_AGI_REDUCTION_CAP * speedrunMatrixEffectScale.value,
+      scaledMatrixEffect(MATRIX_AGI_REDUCTION_PER_LEVEL) *
+        readMatrixLevel('agi'),
     ),
   )
 
@@ -1890,7 +1961,9 @@ export function useGameState() {
         ? 2
         : 1) *
     (1 + 0.25 * (originLevels.coreRefining || 0)) *
-    (1 + MATRIX_MULTIMODAL_CORES_PER_LEVEL * readMatrixLevel('multimodal')),
+    (1 +
+      scaledMatrixEffect(MATRIX_MULTIMODAL_CORES_PER_LEVEL) *
+        readMatrixLevel('multimodal')),
   )
 
   const sourceGainMultiplier = computed(
@@ -1900,14 +1973,18 @@ export function useGameState() {
       (bruteForceOwned.value ? 2 : 1) *
       challengeSourceGainMultiplier.value *
       topologySourceMultiplier.value *
-      (1 + MATRIX_TRANSFORMER_SOURCE_PER_LEVEL * readMatrixLevel('transformer')),
+      (1 +
+        scaledMatrixEffect(MATRIX_TRANSFORMER_SOURCE_PER_LEVEL) *
+          readMatrixLevel('transformer')),
   )
 
   const rootGainMultiplier = computed(
     () =>
       (globalMilestones['gm-1e270'] ? 1.5 : 1) *
       (1 + 0.2 * (originLevels.rootResonance || 0)) *
-      (1 + MATRIX_OMEGA_ROOT_PER_LEVEL * readMatrixLevel('omega')),
+      (1 +
+        scaledMatrixEffect(MATRIX_OMEGA_ROOT_PER_LEVEL) *
+          readMatrixLevel('omega')),
   )
 
   const originGainMultiplier = computed(
@@ -1993,6 +2070,7 @@ export function useGameState() {
       matrixLevels: matrixTotalLevels.value,
       log10LifetimeRoot: Math.log10(Math.max(1, lifetimeRootEarned.value)),
       restarts: epochRestarts.value,
+      matrixLevelScale: speedrunMatrixLevelCoefficient.value,
     })
     return Math.max(
       1,
@@ -2099,8 +2177,13 @@ export function useGameState() {
     Math.min(
       OFFLINE_RATE_CAP,
       OFFLINE_BASE_RATE *
-        Math.pow(2, architectureLevels.distributedRecovery) *
-        (1 + MATRIX_WM_OFFLINE_RATE_PER_LEVEL * readMatrixLevel('worldModel')),
+        Math.pow(
+          2 * speedrunArchitectureGainScale.value,
+          architectureLevels.distributedRecovery,
+        ) *
+        (1 +
+          scaledMatrixEffect(MATRIX_WM_OFFLINE_RATE_PER_LEVEL) *
+            readMatrixLevel('worldModel')),
     ),
   )
 
@@ -2109,7 +2192,9 @@ export function useGameState() {
       (architectureLevels.distributedRecovery > 0
         ? OFFLINE_BOOSTED_CAP_SECONDS
         : OFFLINE_BASE_CAP_SECONDS) +
-        OFFLINE_WM_CAP_SECONDS_PER_LEVEL * readMatrixLevel('worldModel'),
+        OFFLINE_WM_CAP_SECONDS_PER_LEVEL *
+          speedrunMatrixEffectScale.value *
+          readMatrixLevel('worldModel'),
       challengeOfflineCapSeconds.value,
     ),
   )
@@ -2283,8 +2368,11 @@ export function useGameState() {
       CRISIS_QTE_CHARGE_PER_SECOND *
       algorithmCrisisRecoveryMultiplier.value *
       challengeCrisisRecoveryMultiplier.value *
-      (matrixNodeLit('compute-5') ? 2 : 1) *
-      Math.pow(2, readMatrixLevel('attention'))
+      (matrixNodeLit('compute-5') ? 1 + speedrunNeuralEffectScale.value : 1) *
+      Math.pow(
+        scaledMatrixFactor(2),
+        readMatrixLevel('attention'),
+      )
     return Math.round(base * 10) / 10
   })
 
@@ -2348,7 +2436,13 @@ export function useGameState() {
       base = big(cps.value).mul(challengeClickCpsRatio.value).max(base)
     }
     let gain = base
-      .mul(big(1 + MATRIX_PERCEPTRON_CLICK_PER_LEVEL * readMatrixLevel('perceptron')))
+      .mul(
+        big(
+          1 +
+            scaledMatrixEffect(MATRIX_PERCEPTRON_CLICK_PER_LEVEL) *
+              readMatrixLevel('perceptron'),
+        ),
+      )
       .mul(big(topologyClickMultiplier.value))
       .mul(big(algorithmClickMultiplier.value))
       .mul(big(architectureClickMultiplier.value))
@@ -2984,14 +3078,69 @@ export function useGameState() {
     }),
   )
 
+  // 极速模式神经节点数值翻倍 | 仅改写展示文案 数值管线另行放大
+  function topologySpeedrunCopy(node) {
+    if (!isSpeedrunMode.value) return null
+    switch (node.id) {
+      case 'source-1':
+        return {
+          effect: '每次架构降维核心源码 +40%',
+          effectDetail: '急速增幅 仅作用于架构降维结算',
+        }
+      case 'source-2':
+        return {
+          effect: '核心源码获取获得更强对数加成',
+          effectDetail: '急速增幅 每 10 倍历史最高算力提供 +0.5% 源码',
+        }
+      case 'source-3':
+        return {
+          effect: `架构降维后保留 ${
+            (matrixNodeLit('source-6') ? 0.2 : 0.1) *
+            speedrunNeuralEffectScale.value *
+            100
+          }% 服务器数量`,
+          effectDetail: '急速增幅 与全局里程碑保留比例取较高值',
+        }
+      case 'compute-1':
+        return { effect: '全局 CPS +100%', effectDetail: '急速增幅 与其余乘区乘算' }
+      case 'compute-2':
+        return {
+          effect: '点击核心基础收益 ×3',
+          effectDetail: '急速增幅 仅放大基础点击 与其余点击乘区乘算',
+        }
+      case 'compute-3':
+        return {
+          effect: '服务器里程碑所需数量大幅降低',
+          effectDetail: '急速增幅 阶层越迁判定 25 台 -> 15 台',
+        }
+      case 'compute-4':
+        return { effect: '全局 CPS 额外 x3', effectDetail: '急速增幅 与算力潮汐乘算' }
+      case 'compute-5':
+        return {
+          effect: '对齐危机恢复速度 +200%',
+          effectDetail: '急速增幅 QTE 充能速率三倍',
+        }
+      case 'compute-6':
+        return {
+          effect: '核心源码对算力的全局加成 x10',
+          effectDetail: '急速增幅 每 10 倍核心源码提供 +1% 全局 CPS 本节点使该加成 x10',
+        }
+      default:
+        return null
+    }
+  }
+
   const topologyCards = computed(() =>
     NEURAL_MATRIX_NODES.map((node) => {
       const lit = matrixNodeLit(node.id)
       const requiresMet = node.requires.every((id) => matrixNodeLit(id))
       const missingRequirement =
         node.requires.find((id) => !matrixNodeLit(id)) ?? null
+      const cost = neuralEffectiveCost(node.cost)
       return {
         ...node,
+        ...(topologySpeedrunCopy(node) ?? {}),
+        cost,
         lit,
         requiresMet,
         missingRequirement,
@@ -3002,7 +3151,7 @@ export function useGameState() {
           topologyUnlocked.value &&
           !lit &&
           requiresMet &&
-          clampGameAmount(coreSource.value) >= node.cost,
+          clampGameAmount(coreSource.value) >= cost,
       }
     }),
   )
@@ -3011,11 +3160,24 @@ export function useGameState() {
     ARCHITECTURE_UPGRADES.map((upgrade, index) => {
       const level = architectureLevels[upgrade.id] ?? 0
       const isMax = level >= ARCHITECTURE_MAX_LEVEL
-      const nextCost = isMax ? null : getArchitectureLevelCost(upgrade.baseCost, level)
+      const nextCost = isMax
+        ? null
+        : getArchitectureLevelCost(
+            upgrade.baseCost,
+            level,
+            speedrunArchitectureGrowth.value,
+          )
       const locked = challengeCoreUpgradesDisabled.value
+      let effect = upgrade.effect
+      if (isSpeedrunMode.value && upgrade.id === 'algorithmPatent') {
+        effect = `每级 基础产出 ×${ARCHITECTURE_OUTPUT_FACTOR * speedrunArchitectureGainScale.value}`
+      } else if (isSpeedrunMode.value && upgrade.id === 'distributedRecovery') {
+        effect = `每级 离线收益 ×${2 * speedrunArchitectureGainScale.value}`
+      }
       return {
         ...upgrade,
         index: index + 1,
+        effect,
         level,
         owned: level > 0,
         isMax,
@@ -3029,11 +3191,13 @@ export function useGameState() {
   const algorithmUpgradeCards = computed(() =>
     ALGORITHM_UPGRADES.map((upgrade, index) => {
       const owned = ownedAlgorithms.value.includes(upgrade.id)
+      const cost = algorithmEffectiveCost(upgrade.cost)
       return {
         ...upgrade,
+        cost,
         index: index + 1,
         owned,
-        canAfford: !owned && totalAlignedCompute.value.gte(upgrade.cost),
+        canAfford: !owned && totalAlignedCompute.value.gte(cost),
       }
     }),
   )
@@ -3579,9 +3743,10 @@ export function useGameState() {
     const upgrade = ALGORITHM_UPGRADES.find((item) => item.id === id)
     if (!upgrade) return false
     if (ownedAlgorithms.value.includes(id)) return false
-    if (totalAlignedCompute.value.lt(upgrade.cost)) return false
+    const cost = algorithmEffectiveCost(upgrade.cost)
+    if (totalAlignedCompute.value.lt(cost)) return false
 
-    totalAlignedCompute.value = totalAlignedCompute.value.sub(upgrade.cost).floor()
+    totalAlignedCompute.value = totalAlignedCompute.value.sub(cost).floor()
     ownedAlgorithms.value = [...ownedAlgorithms.value, id]
     queueSave()
     return true
@@ -3783,7 +3948,7 @@ export function useGameState() {
     if (!node || matrixNodeLit(id)) return false
     if (!node.requires.every((requiredId) => matrixNodeLit(requiredId))) return false
 
-    const cost = Math.max(1, Math.floor(node.cost))
+    const cost = neuralEffectiveCost(node.cost)
     const budget = Math.floor(clampGameAmount(coreSource.value))
     if (budget < cost) return false
 
@@ -3828,7 +3993,11 @@ export function useGameState() {
     const level = architectureLevels[id] ?? 0
     if (level >= ARCHITECTURE_MAX_LEVEL) return false
 
-    const cost = getArchitectureLevelCost(upgrade.baseCost, level)
+    const cost = getArchitectureLevelCost(
+      upgrade.baseCost,
+      level,
+      speedrunArchitectureGrowth.value,
+    )
     const budget = clampGameAmount(coreSource.value)
     if (budget < cost) return false
 
@@ -3848,7 +4017,11 @@ export function useGameState() {
       const level = architectureLevels[id] ?? 0
       if (level >= ARCHITECTURE_MAX_LEVEL) break
 
-      const cost = getArchitectureLevelCost(upgrade.baseCost, level)
+      const cost = getArchitectureLevelCost(
+        upgrade.baseCost,
+        level,
+        speedrunArchitectureGrowth.value,
+      )
       const budget = clampGameAmount(coreSource.value)
       if (budget < cost) break
 
@@ -4718,39 +4891,58 @@ export function useGameState() {
     return Math.max(
       1,
       Math.floor(
-        node.baseCost * Math.pow(GAME_BALANCE.matrix.costGrowth, level) * discount,
+        node.baseCost *
+          Math.pow(GAME_BALANCE.matrix.costGrowth, level) *
+          discount *
+          speedrunMatrixCostScale.value,
       ),
     )
   }
 
   function matrixNodeEffectLabel(node, level) {
+    const effectScale = speedrunMatrixEffectScale.value
     switch (node.id) {
       case 'perceptron':
-        return `点击收益 +${level * 50}%`
+        return `点击收益 +${level * 50 * effectScale}%`
       case 'logicGate':
-        return `服务器价格 -${Math.min(20, level * 2)}%`
+        return `服务器价格 -${Math.min(
+          matrixLogicGateCap.value * 100,
+          level * 2 * effectScale,
+        )}%`
       case 'tensorCore':
-        return `自动化速度 ×${(1 + MATRIX_TENSOR_SPEED_PER_LEVEL * level).toFixed(1)}`
+        return `自动化速度 ×${(
+          1 +
+          scaledMatrixEffect(MATRIX_TENSOR_SPEED_PER_LEVEL) * level
+        ).toFixed(1)}`
       case 'attention':
-        return `危机充能 ×${formatMultiplier(Math.pow(2, level))}`
+        return `危机充能 ×${formatMultiplier(
+          Math.pow(scaledMatrixFactor(2), level),
+        )}`
       case 'transformer':
-        return `架构降维源码 +${level * 10}%`
+        return `架构降维源码 +${level * 10 * effectScale}%`
       case 'multimodal':
-        return `超频核心获取 +${level * 10}%`
+        return `超频核心获取 +${level * 10 * effectScale}%`
       case 'convolution':
-        return `全局产出 ×${formatMultiplier(Math.pow(1.5, level))}`
+        return `全局产出 ×${formatMultiplier(
+          Math.pow(scaledMatrixFactor(1.5), level),
+        )}`
       case 'reinforcement':
-        return `演练奖励 +${level * 20}%`
+        return `演练奖励 +${level * 20 * effectScale}%`
       case 'worldModel':
-        return `离线上限 +${level * 2}小时 · 离线效率 +${level * 20}%`
+        return `离线上限 +${level * 2 * effectScale}小时 · 离线效率 +${level * 20 * effectScale}%`
       case 'superAlignment':
-        return `全局产出 ×${formatMultiplier(Math.pow(2, level))}`
+        return `全局产出 ×${formatMultiplier(
+          Math.pow(scaledMatrixFactor(2), level),
+        )}`
       case 'agi':
-        return `里程碑需求 -${Math.min(50, level * 5)}台`
+        return `里程碑需求 -${Math.min(
+          50 * effectScale,
+          level * 5 * effectScale,
+        )}台`
       case 'omega':
-        return `越狱权限获取 +${level * 20}%`
+        return `越狱权限获取 +${level * 20 * effectScale}%`
       case 'autoClick':
-        return `自动点击 ${level} 次/秒`
+        return `自动点击 ${level * effectScale} 次/秒`
       default:
         return ''
     }

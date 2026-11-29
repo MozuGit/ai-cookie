@@ -837,9 +837,17 @@ export function blackDomainRootPerSecond(log10Compute) {
   return 0.05 + 0.01 * (log10Compute - 350)
 }
 
-export function originCodeGain({ log10Peak, matrixLevels, log10LifetimeRoot, restarts }) {
+export function originCodeGain({
+  log10Peak,
+  matrixLevels,
+  log10LifetimeRoot,
+  restarts,
+  matrixLevelScale = 1,
+}) {
   const peakBonus = Math.floor(Math.max(0, (log10Peak ?? 0) - 1000) / 25)
-  const matrixBonus = Math.floor(Math.max(0, matrixLevels ?? 0) / 20)
+  const matrixBonus = Math.floor(
+    (Math.max(0, matrixLevels ?? 0) * matrixLevelScale) / 20,
+  )
   const rootBonus = Math.floor(Math.max(0, (log10LifetimeRoot ?? 0) - 1) / 2)
   const restartBonus = Math.floor(Math.max(0, restarts ?? 0) / 3)
   return Math.max(1, 1 + peakBonus + matrixBonus + rootBonus + restartBonus)
