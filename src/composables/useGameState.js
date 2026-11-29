@@ -240,15 +240,6 @@ const MAIN_QUEST_DEFINITIONS = [
     unit: ' 个',
   },
   {
-    id: 'bulk',
-    phase: 'init',
-    title: '批量采购协议',
-    objective: '了解批量采购功能',
-    metric: 'bulkHint',
-    target: 1,
-    targetLabel: '已了解',
-  },
-  {
     id: 'servers',
     phase: 'init',
     title: '铺开算力阵列',
@@ -444,7 +435,10 @@ const MAIN_QUEST_REBUILD_STAGE = MAIN_QUEST_DEFINITIONS.findIndex(
   (definition) => definition.id === 'rebuild1',
 )
 const LEGACY_MAIN_QUEST_STAGE_MAP = [0, 1, 2, 4, 5, 6, 9, 10, 14]
-const MAIN_QUEST_SAVE_VERSION = 21
+// v22 主线移除批量采购协议 | 旧存档阶段号越过该位后整体前移一位
+const MAIN_QUEST_BULK_REMOVED_STAGE = 4
+const PRE_REMOVAL_MAIN_QUEST_TOTAL = 24
+const MAIN_QUEST_SAVE_VERSION = 22
 export const ALIGNMENT_TARGET = 1_000_000
 export const CLICK_GAIN = 10
 export const BASE_AUTO_CLICK_RATE = 1
@@ -2411,7 +2405,6 @@ export function useGameState() {
       const desktop = buildings.find((building) => building.id === 'desktop')
       return big(Math.floor(readNonNegativeNumber(desktop?.count)))
     }
-    if (metric === 'bulkHint') return big(mainQuestBulkHintSeen.value ? 1 : 0)
     if (metric === 'algorithms') {
       return big(Math.floor(readNonNegativeNumber(algorithmOwnedCount.value)))
     }
@@ -2531,8 +2524,6 @@ export function useGameState() {
       currentLabel = `${crisisCountdownSeconds.value} 秒`
     } else if (definition.metric === 'blackDomain') {
       currentLabel = value.gte(target) ? '已解锁' : '未解锁'
-    } else if (definition.metric === 'bulkHint') {
-      currentLabel = value.gte(target) ? '已了解' : '待了解'
     } else if (definition.metric === 'peak') {
       currentLabel = `${formatScientific(value)} CU`
     } else {
@@ -5882,6 +5873,7 @@ export function useGameState() {
         topologyLights: Math.floor(
           readNonNegativeNumber(mainQuest.topologyLights),
         ),
+        bulkHintSeen: Boolean(mainQuestBulkHintSeen.value),
       },
     }
 
@@ -6215,18 +6207,17 @@ export function useGameState() {
 
     const nextStage = stage + 1
     mainQuest.stage = nextStage
-    if (definition.id === 'bulk') mainQuestBulkHintSeen.value = false
     mainQuestNoticeStage = -1
 
     syncMainQuestCard()
     queueSave()
   }
 
+  // 批量采购纯 UI 提示 | 看过即永久静默 | 不占主线进度
   function markBulkHintSeen() {
-    if (!hydrated.value || saveWiped) return
-    if (MAIN_QUEST_DEFINITIONS[mainQuest.stage]?.id !== 'bulk') return
+    if (!hydrated.value || saveWiped || mainQuestBulkHintSeen.value) return
     mainQuestBulkHintSeen.value = true
-    runMainQuestProgress()
+    queueSave()
   }
 
   function advanceTourOnLaptop() {
@@ -6861,25 +6852,33 @@ export function useGameState() {
           : null
       if (savedQuest) {
         const stage = Math.floor(Number(savedQuest.stage))
-        const safeStage = Number.isFinite(stage)
-          ? Math.max(0, Math.min(MAIN_QUEST_COMPLETE_STAGE, stage))
-          : 0
+        const rawStage = Number.isFinite(stage) ? Math.max(0, stage) : 0
+        const oldFormat = saveVersion < MAIN_QUEST_SAVE_VERSION
+        const safeStage = Math.min(
+          oldFormat ? PRE_REMOVAL_MAIN_QUEST_TOTAL : MAIN_QUEST_COMPLETE_STAGE,
+          rawStage,
+        )
+        let mappedStage
         if (saveVersion === 16) {
-          mainQuest.stage = safeStage > 5 && safeStage < 9 ? 6 : safeStage
+          mappedStage = safeStage > 5 && safeStage < 9 ? 6 : safeStage
         } else if (saveVersion > 0 && saveVersion < 16) {
-          const legacyStage = Number.isFinite(stage)
-            ? Math.max(0, Math.min(8, stage))
-            : 0
-          mainQuest.stage =
-            LEGACY_MAIN_QUEST_STAGE_MAP[legacyStage] ?? 0
+          const legacyStage = Math.min(8, rawStage)
+          mappedStage = LEGACY_MAIN_QUEST_STAGE_MAP[legacyStage] ?? 0
         } else if (saveVersion >= 17 && saveVersion < 20) {
-          mainQuest.stage = Math.min(
-            MAIN_QUEST_COMPLETE_STAGE,
-            safeStage >= 3 ? safeStage + 2 : safeStage,
-          )
+          mappedStage = safeStage >= 3 ? safeStage + 2 : safeStage
         } else {
-          mainQuest.stage = safeStage
+          mappedStage = safeStage
         }
+        // v22 移除批量采购协议 | 旧存档越过该位后整体前移一位
+        const passedBulk = oldFormat && mappedStage > MAIN_QUEST_BULK_REMOVED_STAGE
+        if (passedBulk) mappedStage -= 1
+        mainQuest.stage = Math.max(
+          0,
+          Math.min(MAIN_QUEST_COMPLETE_STAGE, mappedStage),
+        )
+        mainQuestBulkHintSeen.value = passedBulk
+          ? true
+          : Boolean(savedQuest.bulkHintSeen)
         mainQuest.purchases = Math.floor(
           readNonNegativeNumber(savedQuest.purchases),
         )
@@ -7467,6 +7466,7 @@ export function useGameState() {
     hydrated,
     tourStage,
     mainQuestCard,
+    mainQuestBulkHintSeen,
     mainQuestPhases,
     mainQuestVisible,
     mainQuestCompleted,

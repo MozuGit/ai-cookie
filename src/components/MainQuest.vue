@@ -7,7 +7,7 @@ const props = defineProps({
   guide: { type: Object, default: null },
   phases: { type: Array, default: () => [] },
   completed: { type: Boolean, default: false },
-  total: { type: Number, default: 24 },
+  total: { type: Number, default: 23 },
   tracking: { type: Boolean, default: true },
 })
 

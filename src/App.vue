@@ -185,6 +185,7 @@ const {
   mainQuestCompleted,
   mainQuestCount,
   mainQuestNotice,
+  mainQuestBulkHintSeen,
   markBulkHintSeen,
   achievementTiers,
   achievementToasts,
@@ -1228,7 +1229,6 @@ const smartGuide = computed(() => {
   }
   const quest = mainQuestCard.value
   if (!quest) return null
-  if (quest.id === 'bulk') return null
   // 等待型任务 | 字典兜底也不出引导 | 面板进度已足够
   if (quest.kind === 'wait') return null
   if (quest.id === 'homepc' && activeDrawer.value === 'servers' && homePcWaiting.value) {
@@ -1379,7 +1379,7 @@ const globalGuide = computed(() => {
 
 const bulkHintVisible = computed(
   () =>
-    mainQuestCard.value?.id === 'bulk' &&
+    !mainQuestBulkHintSeen.value &&
     activeDrawer.value === 'servers' &&
     serverTab.value === 'servers',
 )
