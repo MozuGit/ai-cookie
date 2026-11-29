@@ -101,11 +101,12 @@ const CRISIS_QTE_START_ALIGNMENT = 30
 const CRISIS_QTE_SAFE_ANGLE = 18
 const CRISIS_QTE_CHARGE_PER_SECOND = 20
 const CRISIS_QTE_DRAIN_PER_SECOND = 5
-const CRISIS_QTE_GRAVITY = 96
-const CRISIS_QTE_JITTER = 10
-const CRISIS_QTE_HOLD_ACCEL = 112
-const CRISIS_QTE_NUDGE_IMPULSE = 34
-const CRISIS_QTE_MAX_VELOCITY = 165
+const CRISIS_QTE_GRAVITY = 190
+const CRISIS_QTE_JITTER_SAFE = 4
+const CRISIS_QTE_JITTER_UNSAFE = 32
+const CRISIS_QTE_HOLD_ACCEL = 240
+const CRISIS_QTE_NUDGE_IMPULSE = 95
+const CRISIS_QTE_MAX_VELOCITY = 240
 const CRISIS_QTE_DAMPING = 1.25
 const CRISIS_QTE_ANGLE_LIMIT = 90
 const CRISIS_QTE_AUTO_DELAY_MS = 1000
@@ -3254,9 +3255,18 @@ export function useGameState() {
     }
 
     // 不稳定平衡 | 偏角即重力 偏离顶部越远沿该侧加速滑落 | 仅按钮反推可维持在顶
+    // 激进物理 | 对齐度<50%恐慌加压 重力×1.2 | 安全区内微噪声 脱离安全区高频狂躁抖动
+    const wasSafe =
+      Math.abs(crisisQteAngle.value) <= CRISIS_QTE_SAFE_ANGLE
+    const panicBoost = crisisAlignment.value < 50 ? 1.2 : 1
     const gravity =
-      (crisisQteAngle.value / CRISIS_QTE_ANGLE_LIMIT) * CRISIS_QTE_GRAVITY
-    const jitter = (Math.random() * 2 - 1) * CRISIS_QTE_JITTER
+      (crisisQteAngle.value / CRISIS_QTE_ANGLE_LIMIT) *
+      CRISIS_QTE_GRAVITY *
+      panicBoost
+    const jitterAmp = wasSafe
+      ? CRISIS_QTE_JITTER_SAFE
+      : CRISIS_QTE_JITTER_UNSAFE
+    const jitter = (Math.random() * 2 - 1) * jitterAmp
     const hold = crisisQteNudgeDir.value * CRISIS_QTE_HOLD_ACCEL
     let velocity = crisisQteVelocity.value + (gravity + jitter + hold) * dt
     velocity *= Math.max(0, 1 - CRISIS_QTE_DAMPING * dt)
