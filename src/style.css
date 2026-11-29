@@ -6,10 +6,25 @@
   :root {
     color-scheme: dark;
     --bass-level: 0;
+    /* Sites 全局设计参数 | 默认值与现有视觉一致 */
+    --site-bg: #0a0f1c;
+    --site-fg: #cbd5e1;
+    --site-accent: #22d3ee;
+    --site-on-accent: #ecfeff;
+    --site-surface: #0a1626;
+    --site-muted: #94a3b8;
+    --site-border: rgba(34, 211, 238, 0.24);
+    --site-font: 'JetBrains Mono', 'Cascadia Code', 'Cascadia Mono', 'SFMono-Regular',
+      Consolas, 'Liberation Mono', 'Sarasa Mono SC', 'Noto Sans Mono CJK SC',
+      'Microsoft YaHei UI', monospace;
+    --site-radius: 15px;
+    --site-space: 1;
+    --site-type: 1;
+    --site-motion: 1;
   }
 
   html {
-    background: #0a0f1c;
+    background: var(--site-bg);
     /* 固定纵向滚动条占位 | 防止文档高度跨越视口边界时居中内容左右横移 */
     overflow-y: scroll;
     overflow-x: clip;
@@ -17,13 +32,11 @@
 
   body {
     @apply bg-void font-mono text-slate-300 antialiased;
+    color: var(--site-fg);
     min-width: 320px;
     min-height: 100vh;
     overflow-x: clip;
-    font-family:
-      'JetBrains Mono', 'Cascadia Code', 'Cascadia Mono', 'SFMono-Regular',
-      Consolas, 'Liberation Mono', 'Sarasa Mono SC', 'Noto Sans Mono CJK SC',
-      'Microsoft YaHei UI', monospace;
+    font-family: var(--site-font);
     font-variant-numeric: tabular-nums;
   }
 
@@ -33,7 +46,7 @@
 
   ::selection {
     background: rgba(34, 211, 238, 0.28);
-    color: #ecfeff;
+    color: var(--site-on-accent);
   }
 
   ::-webkit-scrollbar {
@@ -51,7 +64,7 @@
   }
 
   ::-webkit-scrollbar-thumb:hover {
-    background: #22d3ee;
+    background: var(--site-accent);
   }
 
   button {
@@ -425,7 +438,7 @@
   scale: calc(1 + var(--bass-level, 0) * 0.05);
   animation: core-halo-breathe 4.2s ease-in-out infinite;
   pointer-events: none;
-  transition: background 0.3s ease;
+  transition: background calc(0.3s * var(--site-motion, 1)) ease;
 }
 
 .core-trigger:hover .core-halo {
@@ -673,8 +686,8 @@
   transform: translateX(-50%);
   padding: 4px 10px;
   border: 1px solid rgba(34, 211, 238, 0.45);
-  background: #0a1626;
-  color: #22d3ee;
+  background: var(--site-surface);
+  color: var(--site-accent);
   font-size: 9.5px;
   letter-spacing: 0.14em;
   white-space: nowrap;

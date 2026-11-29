@@ -188,7 +188,7 @@
   aspect-ratio: 1;
   overflow: hidden;
   border: 1px solid rgba(110, 231, 183, 0.52);
-  border-radius: 15px;
+  border-radius: var(--site-radius);
   background:
     repeating-linear-gradient(
       90deg,
