@@ -3,6 +3,7 @@ import { computed, inject, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import {
   CHALLENGE_DEFS,
   GLOBAL_MILESTONES,
+  MATRIX_ALL_MAX_TITLE,
   MATRIX_CATEGORIES,
   TAMPER_LINKS,
 } from '../composables/ascensionData'
@@ -45,6 +46,9 @@ const {
   matrixCards,
   matrixTotalLevels,
   matrixMultiplierLabel,
+  matrixMaxedCount,
+  matrixAllMaxed,
+  matrixMaxBonusLabel,
   matrixUnlocked,
   tamperCards,
   blackDomainUnlocked,
@@ -969,11 +973,15 @@ onBeforeUnmount(() => {
                 <span>PROTOCOL MATRIX</span>
               </p>
               <p class="ascension-section-note">
-                消耗超频核心升级矩阵节点 13 节点各持专属机制 全局产出仅由卷积核与超级对齐供能
+                消耗超频核心升级矩阵节点 13 节点各持专属机制 节点满级额外 ×2 [ 急速 ×10 ] 13 节点全满再 ×1e20
+                满级突破印记不随格式化清除
               </p>
             </div>
             <div class="matrix-kpis">
-              <span class="matrix-kpi asc-tone-cyan">
+              <span
+                class="matrix-kpi asc-tone-cyan"
+                :class="{ 'matrix-kpi--awakened': matrixAllMaxed }"
+              >
                 <span>总等级</span>
                 <strong>{{ matrixTotalLevels }}</strong>
               </span>
@@ -981,12 +989,37 @@ onBeforeUnmount(() => {
                 <span>全局</span>
                 <strong>×{{ matrixMultiplierLabel }}</strong>
               </span>
+              <span
+                v-if="matrixMaxedCount > 0"
+                class="matrix-kpi asc-tone-gold"
+                :class="{ 'matrix-kpi--awakened': matrixAllMaxed }"
+              >
+                <span>满级突破</span>
+                <strong>{{ matrixMaxedCount }}/{{ matrixCards.length }}</strong>
+              </span>
+              <span
+                v-if="matrixMaxedCount > 0"
+                class="matrix-kpi asc-tone-violet"
+              >
+                <span>满级奖励</span>
+                <strong>×{{ matrixMaxBonusLabel }}</strong>
+              </span>
               <span class="matrix-kpi asc-tone-gold">
                 <span>持有</span>
                 <strong>{{ formatNumber(overclockCores).text }} OC</strong>
               </span>
             </div>
           </div>
+
+          <Transition name="matrix-awaken">
+            <div v-if="matrixAllMaxed" class="matrix-awaken" role="status">
+              <span class="matrix-awaken__flash" aria-hidden="true"></span>
+              <p class="matrix-awaken__title">{{ MATRIX_ALL_MAX_TITLE }}</p>
+              <p class="matrix-awaken__sub">
+                13 节点全部满级 // 全局额外产出 ×1e20 已并入总乘区 // 满级奖励 ×{{ matrixMaxBonusLabel }}
+              </p>
+            </div>
+          </Transition>
 
           <div class="asc-matrix-wrap">
             <div class="asc-matrix-grid">
@@ -1002,17 +1035,20 @@ onBeforeUnmount(() => {
                     'matrix-cell--hover': hoveredMatrixId === node.id,
                     'matrix-cell--owned': node.level > 0,
                     'matrix-cell--max': node.isMax,
+                    'matrix-cell--breakthrough': node.breakthrough,
+                    'matrix-cell--locked': !node.canAfford,
                   },
                 ]"
                 :style="{ gridRow: node.row, gridColumn: node.col }"
-                :disabled="!node.canAfford"
-                :title="`${node.name} // ${formatTextNumbers(node.description)} // ${matrixCostLabel(node)}`"
+                :aria-disabled="!node.canAfford"
+                :title="`${node.name} // ${formatTextNumbers(node.description)} // ${matrixCostLabel(node)}${node.breakthrough ? ` // [满级奖励] ${node.maxReward}` : ''}`"
                 @mouseenter="hoveredMatrixId = node.id"
                 @focus="hoveredMatrixId = node.id"
                 @click="buyMatrix(node)"
               >
                 <span class="matrix-cell__atomic">{{ String(node.atomic).padStart(2, '0') }}</span>
                 <span class="matrix-cell__level">Lv {{ node.level }}/{{ node.maxLevel }}</span>
+                <span v-if="node.breakthrough" class="matrix-cell__stamp">[ MAX 突破 ]</span>
                 <span class="matrix-cell__symbol">{{ node.symbol }}</span>
                 <span class="matrix-cell__name">{{ node.name }}</span>
                 <span
@@ -1047,6 +1083,12 @@ onBeforeUnmount(() => {
                   <span>{{ MATRIX_CATEGORIES[hoveredMatrix.category]?.name }}</span>
                 </p>
                 <p class="matrix-detail__desc">{{ hoveredMatrix.description }}</p>
+                <p
+                  v-if="hoveredMatrix.breakthrough"
+                  class="matrix-detail__maxreward"
+                >
+                  [满级奖励] {{ hoveredMatrix.maxReward }}
+                </p>
               </div>
               <div class="matrix-detail__stats">
                 <span>当前等级 <strong>{{ hoveredMatrix.level }} / {{ hoveredMatrix.maxLevel }}</strong></span>

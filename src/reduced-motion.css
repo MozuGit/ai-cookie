@@ -16,8 +16,15 @@ html.reduce-motion .system-info__scan,
 html.reduce-motion .core-pop,
 html.reduce-motion .core-ring,
 html.reduce-motion .crisis-flash-layer,
-html.reduce-motion .crisis-frame {
+html.reduce-motion .crisis-frame,
+html.reduce-motion .matrix-awaken__flash {
   display: none !important;
+}
+
+html.reduce-motion .matrix-cell--breakthrough,
+html.reduce-motion .matrix-cell__stamp,
+html.reduce-motion .matrix-kpi--awakened {
+  animation: none !important;
 }
 
 html.reduce-motion .bass-frame::before,

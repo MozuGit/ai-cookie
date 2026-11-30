@@ -131,7 +131,6 @@ const {
   algorithmGlobalMultiplier,
   algorithmClickMultiplier,
   algorithmTickRateMultiplier,
-  algorithmAutomationMultiplier,
   buyMode,
   setBuyMode,
   automationOptions,
@@ -2847,12 +2846,6 @@ onBeforeUnmount(() => {
             </span>
             <span v-if="algorithmClickMultiplier > 1" class="holo-chip holo-chip--amber">
               点击 ×{{ formatMultiplier(algorithmClickMultiplier) }}
-            </span>
-            <span
-              v-if="algorithmAutomationMultiplier > 1"
-              class="holo-chip holo-chip--violet"
-            >
-              自动化 ×{{ formatMultiplier(algorithmAutomationMultiplier) }}
             </span>
             <span
               v-if="algorithmTickRateMultiplier > 1"

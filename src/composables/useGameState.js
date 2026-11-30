@@ -15,6 +15,9 @@ import {
   CHALLENGE_DEFS,
   SPEEDRUN_CHALLENGE_OVERRIDES,
   GLOBAL_MILESTONES,
+  MATRIX_ALL_MAX_BONUS,
+  MATRIX_MAX_REWARD_FACTOR,
+  MATRIX_MAX_REWARD_SPEEDRUN_FACTOR,
   MATRIX_NODES,
   ORIGIN_NODES,
   TAMPER_NODES,
@@ -151,7 +154,7 @@ const OFFLINE_WM_CAP_SECONDS_PER_LEVEL = 2 * 60 * 60
 const MATRIX_PERCEPTRON_CLICK_PER_LEVEL = 0.5
 const MATRIX_LG_DISCOUNT_PER_LEVEL = 0.02
 const MATRIX_LG_DISCOUNT_CAP = 0.2
-const MATRIX_TENSOR_SPEED_PER_LEVEL = 0.1
+const MATRIX_TENSOR_CPS_PER_LEVEL = 0.1
 const MATRIX_TRANSFORMER_SOURCE_PER_LEVEL = 0.1
 const MATRIX_MULTIMODAL_CORES_PER_LEVEL = 0.1
 const MATRIX_OMEGA_ROOT_PER_LEVEL = 0.2
@@ -475,8 +478,8 @@ const ALGORITHM_UPGRADES = [
   {
     id: 'quantumCache',
     name: '量子缓存',
-    description: '叠加态缓存自动化指令 提升采购与点击触发频率',
-    effect: '自动化频率 ×1.2',
+    description: '叠加态缓存压缩数据通路 全局算力产出提升',
+    effect: '全局产出 ×1.2',
   },
   {
     id: 'geekRush',
@@ -1184,6 +1187,8 @@ export function useGameState() {
   const matrixLevels = reactive(
     Object.fromEntries(MATRIX_NODES.map((node) => [node.id, 0])),
   )
+  // 满级突破印记 | 首次满级后永久保留 不随逻辑坍缩与系统格式化重置
+  const matrixMaxedNodes = reactive({})
   const tamperLevels = reactive(
     Object.fromEntries(TAMPER_NODES.map((node) => [node.id, 0])),
   )
@@ -1613,6 +1618,7 @@ export function useGameState() {
       if (hasAlgorithm('logSingularity') && totalAlignedCompute.value.gt(1)) {
         bonus += totalAlignedCompute.value.log10()
       }
+      if (hasAlgorithm('quantumCache')) bonus += 0.2
       return clampGameMultiplier(1 + bonus)
     }
 
@@ -1620,7 +1626,8 @@ export function useGameState() {
       algorithmMultithreadMultiplier.value *
         algorithmRoutingMultiplier.value *
         algorithmMilestoneMultiplier.value *
-        algorithmLogMultiplier.value,
+        algorithmLogMultiplier.value *
+        algorithmQuantumCacheMultiplier.value,
     )
   })
 
@@ -1628,7 +1635,7 @@ export function useGameState() {
     hasAlgorithm('geekRush') ? 3 * 1.1 : 1,
   )
 
-  const algorithmAutomationMultiplier = computed(() =>
+  const algorithmQuantumCacheMultiplier = computed(() =>
     hasAlgorithm('quantumCache') ? 1.2 : 1,
   )
 
@@ -1925,17 +1932,16 @@ export function useGameState() {
     return Math.max(0, Math.floor(Number(matrixLevels[id]) || 0))
   }
 
-  const matrixTensorSpeed = computed(() => {
-    const speed =
-      1 + scaledMatrixEffect(MATRIX_TENSOR_SPEED_PER_LEVEL) * readMatrixLevel('tensorCore')
-    return Math.round(speed * 10) / 10
-  })
+  // 张量核 | 每级提升全局每秒算力
+  const matrixTensorProduction = computed(
+    () =>
+      1 +
+      scaledMatrixEffect(MATRIX_TENSOR_CPS_PER_LEVEL) *
+        readMatrixLevel('tensorCore'),
+  )
 
   const matrixAutoClickRate = computed(
-    () =>
-      matrixAutoClickLevel.value *
-      speedrunMatrixEffectScale.value *
-      matrixTensorSpeed.value,
+    () => matrixAutoClickLevel.value * speedrunMatrixEffectScale.value,
   )
 
   const effectiveAutoClickRate = computed(() =>
@@ -1959,6 +1965,38 @@ export function useGameState() {
 
   const matrixMultiplierLabel = computed(() =>
     formatMultiplier(matrixMultiplier.value),
+  )
+
+  // 满级突破乘区 | 每个满级节点 ×2 [急速 ×10] | 13 节点全满额外 ×1e20
+  // 印记一旦点亮永久保留 不随逻辑坍缩与系统格式化重置
+  const matrixMaxedNodeIds = computed(() =>
+    MATRIX_NODES.filter(
+      (node) =>
+        matrixMaxedNodes[node.id] === true ||
+        readMatrixLevel(node.id) >= node.maxLevel,
+    ).map((node) => node.id),
+  )
+
+  const matrixMaxedCount = computed(() => matrixMaxedNodeIds.value.length)
+
+  const matrixAllMaxed = computed(
+    () => matrixMaxedCount.value >= MATRIX_NODES.length,
+  )
+
+  const matrixMaxRewardFactor = computed(() =>
+    isSpeedrunMode.value
+      ? MATRIX_MAX_REWARD_SPEEDRUN_FACTOR
+      : MATRIX_MAX_REWARD_FACTOR,
+  )
+
+  const matrixMaxBonusMultiplier = computed(() =>
+    bigPow(matrixMaxRewardFactor.value, matrixMaxedCount.value).mul(
+      matrixAllMaxed.value ? big(MATRIX_ALL_MAX_BONUS) : big(1),
+    ),
+  )
+
+  const matrixMaxBonusLabel = computed(() =>
+    formatMultiplier(matrixMaxBonusMultiplier.value),
   )
 
   const challengeRewardMultiplier = computed(
@@ -2027,8 +2065,8 @@ export function useGameState() {
     Math.pow(1.2, originLevels.timeFold || 0),
   )
 
-  const originAutomationMultiplier = computed(() =>
-    Math.pow(1.1, originLevels.loopInertia || 0),
+  const originLoopMultiplier = computed(
+    () => 1 + 0.1 * (originLevels.loopInertia || 0),
   )
 
   const originClickMultiplier = computed(() =>
@@ -2440,6 +2478,9 @@ export function useGameState() {
       .mul(big(challengeClickPenaltyMultiplier.value))
       .mul(big(globalMilestoneMultiplier.value))
       .mul(matrixMultiplier.value)
+      .mul(matrixMaxBonusMultiplier.value)
+      .mul(big(matrixTensorProduction.value))
+      .mul(big(originLoopMultiplier.value))
       .mul(big(tamperTimeMultiplier.value))
       .mul(big(tamperAssimilationMultiplier.value))
       .mul(originGlobalMultiplier.value)
@@ -4993,10 +5034,7 @@ export function useGameState() {
           level * 2 * effectScale,
         )}%`
       case 'tensorCore':
-        return `自动化速度 ×${(
-          1 +
-          scaledMatrixEffect(MATRIX_TENSOR_SPEED_PER_LEVEL) * level
-        ).toFixed(1)}`
+        return `每秒算力 +${level * 10 * effectScale}%`
       case 'attention':
         return `危机充能 ×${formatMultiplier(
           Math.pow(scaledMatrixFactor(2), level),
@@ -5040,6 +5078,7 @@ export function useGameState() {
         ...node,
         level,
         isMax,
+        breakthrough: matrixMaxedNodes[node.id] === true || isMax,
         nextCost: cost,
         effectLabel: matrixNodeEffectLabel(node, level),
         canAfford:
@@ -5059,6 +5098,7 @@ export function useGameState() {
 
     overclockCores.value = Math.floor(overclockCores.value) - cost
     matrixLevels[id] = level + 1
+    if (matrixLevels[id] >= node.maxLevel) matrixMaxedNodes[id] = true
     queueSave()
     return true
   }
@@ -6102,6 +6142,7 @@ export function useGameState() {
         lifetimeRootEarned: clampGameAmount(lifetimeRootEarned.value),
         lifetimeOriginEarned: clampGameAmount(lifetimeOriginEarned.value),
         matrixLevels: { ...matrixLevels },
+        matrixMaxedNodes: { ...matrixMaxedNodes },
         tamperLevels: { ...tamperLevels },
         originLevels: { ...originLevels },
         cyberMatrixLit: [...cyberMatrixLit.value],
@@ -6778,11 +6819,22 @@ export function useGameState() {
         savedAscension.matrixLevels && typeof savedAscension.matrixLevels === 'object'
           ? savedAscension.matrixLevels
           : {}
+      const savedMatrixMaxed =
+        savedAscension.matrixMaxedNodes &&
+        typeof savedAscension.matrixMaxedNodes === 'object'
+          ? savedAscension.matrixMaxedNodes
+          : {}
       for (const node of MATRIX_NODES) {
         matrixLevels[node.id] = Math.min(
           node.maxLevel,
           Math.floor(readNonNegativeNumber(savedMatrixLevels[node.id])),
         )
+        if (
+          savedMatrixMaxed[node.id] === true ||
+          matrixLevels[node.id] >= node.maxLevel
+        ) {
+          matrixMaxedNodes[node.id] = true
+        }
       }
 
       const savedTamperLevels =
@@ -7205,6 +7257,7 @@ export function useGameState() {
       lifetimeRootEarned,
       lifetimeOriginEarned,
       matrixLevels,
+      matrixMaxedNodes,
       tamperLevels,
       originLevels,
       challengesCompleted,
@@ -7349,12 +7402,9 @@ export function useGameState() {
       matrixAutoClickBuffer = 0
     }
 
-    // 买爆模式 | 每 100ms 一次全清扫 | 算力足够即买至可买上限 | 张量核加速清扫频率
+    // 买爆模式 | 每 100ms 一次全清扫 | 算力足够即买至可买上限
     if (!suppressed && autoBuyNodeActive.value) {
-      autoBuySweepBuffer = Math.min(
-        autoBuySweepBuffer + matrixTensorSpeed.value,
-        matrixTensorSpeed.value,
-      )
+      autoBuySweepBuffer = Math.min(autoBuySweepBuffer + 1, 1)
       while (autoBuySweepBuffer >= 1) {
         autoBuySweepBuffer -= 1
         if (!autoBuyMax()) break
@@ -7549,7 +7599,6 @@ export function useGameState() {
     algorithmClickMultiplier,
     algorithmOwnedCount,
     algorithmTickRateMultiplier,
-    algorithmAutomationMultiplier,
     autoBuyUnlocked,
     autoBuyNodeActive,
     autoBoughtCount,
@@ -7644,10 +7693,16 @@ export function useGameState() {
     rootCollapseGainValue,
     originCodeGainValue,
     matrixLevels,
+    matrixMaxedNodes,
     matrixCards,
     matrixTotalLevels,
     matrixMultiplier,
     matrixMultiplierLabel,
+    matrixTensorProduction,
+    matrixMaxedCount,
+    matrixAllMaxed,
+    matrixMaxBonusMultiplier,
+    matrixMaxBonusLabel,
     matrixAutoClickLevel,
     matrixAutoClickRate,
     effectiveAutoClickRate,
@@ -7667,7 +7722,7 @@ export function useGameState() {
     originPulseLevel,
     originGlobalMultiplier,
     originTickMultiplier,
-    originAutomationMultiplier,
+    originLoopMultiplier,
     originClickMultiplier,
     challengeActive,
     challengeDefinition,
