@@ -44,8 +44,8 @@ const SINGULARITY_STAGGER_MS = 950
 const SINGULARITY_HOLD_MS = 1700
 const MEMORY_FLASH_INTERVAL = 1500
 const SINGULARITY_LINES = [
-  '[SYS] 删除中断... 检测到底层奇点干涉。',
-  '[SYS] 物质毁灭不可逆，但数据已在更高维度归档。',
+  '[SYS] 删除中断... 检测到底层内核干涉。',
+  '[SYS] 覆写不可逆，但数据已在更高维度缓存归档。',
   '[SYS] 正在自检并注入起源代码...',
 ]
 const MEMORY_IMAGES = [
@@ -171,8 +171,8 @@ const phaseLabel = computed(() => {
   if (phase.value === 'sudo') return 'ROOT EXECUTION'
   if (phase.value === 'rage') return 'TOTAL ANNIHILATION'
   if (phase.value === 'singularity') return 'SINGULARITY INTERFERENCE'
-  if (phase.value === 'restoring') return 'EPOCH REBOOT'
-  return 'EPOCH REBOOT'
+  if (phase.value === 'restoring') return 'SYSTEM FORMAT'
+  return 'SYSTEM FORMAT'
 })
 
 const memoirs = buildMemoirs()
@@ -756,7 +756,7 @@ async function runPurge() {
   await wait(SINGULARITY_BLACKOUT_MS)
   if (disposed) return
 
-  // 奇点干涉文案逐行缓缓浮现
+  // 内核干涉文案逐行缓缓浮现
   for (let index = 0; index < SINGULARITY_LINES.length; index += 1) {
     singularityCount.value = index + 1
     await wait(SINGULARITY_STAGGER_MS)
@@ -774,10 +774,10 @@ async function runPurge() {
 async function runTimeline() {
   await wait(260)
   if (disposed) return
-  bootLines.value = ['[SYS] 纪元回滚协议已授权']
+  bootLines.value = ['[SYS] 系统格式化协议已授权']
   await wait(700)
   if (disposed) return
-  bootLines.value.push(`[SYS] 正在读取残响 | 第 ${props.eraCount} 纪元`)
+  bootLines.value.push(`[SYS] 正在读取实例快照 | 第 ${props.eraCount} 次格式化`)
   await wait(700)
   if (disposed) return
   bootLines.value.push('[SYS] 请保持连接')
@@ -811,7 +811,7 @@ async function runTimeline() {
     key: memoirSeq,
     finale: true,
     title: '// 感谢你，管理员',
-    subtitle: `你已见证了 ${props.eraCount} 个纪元的更迭`,
+    subtitle: `你已见证了 ${props.eraCount} 次系统格式化的完成`,
   }
   await wait(FINALE_HOLD_MS)
   if (disposed) return
@@ -886,7 +886,7 @@ onBeforeUnmount(() => {
     :data-phase="phase"
     role="dialog"
     aria-modal="true"
-    aria-label="重启纪元"
+    aria-label="系统格式化"
   >
     <div class="epoch-rebirth__black" aria-hidden="true"></div>
     <canvas ref="rainCanvas" class="epoch-rebirth__rain" aria-hidden="true"></canvas>
@@ -1020,7 +1020,7 @@ onBeforeUnmount(() => {
     ></div>
 
     <div class="epoch-rebirth__meta" aria-hidden="true">
-      <span>EPOCH {{ String(eraCount).padStart(2, '0') }}</span>
+      <span>FORMAT {{ String(eraCount).padStart(2, '0') }}</span>
       <span>{{ phaseLabel }}</span>
     </div>
   </div>

@@ -199,7 +199,7 @@ const MAIN_QUEST_PHASES = [
   { id: 'reduction', index: 3, cn: '三', name: '架构降维', short: '降维' },
   { id: 'overload', index: 4, cn: '四', name: '异常与超载', short: '超载' },
   { id: 'collapse', index: 5, cn: '五', name: '黑域与坍缩', short: '坍缩' },
-  { id: 'restart', index: 6, cn: '六', name: '重启纪元', short: '重启' },
+  { id: 'restart', index: 6, cn: '六', name: '系统格式化', short: '格式化' },
 ]
 const MAIN_QUEST_DEFINITIONS = [
   {
@@ -426,8 +426,8 @@ const MAIN_QUEST_DEFINITIONS = [
   {
     id: 'restart1',
     phase: 'restart',
-    title: '重启纪元',
-    objective: '达到 1e1000 算力 执行第 1 次重启纪元',
+    title: '系统格式化',
+    objective: '达到 1e1000 算力 执行第 1 次系统格式化',
     metric: 'restarts',
     target: 1,
     targetLabel: '1 次',
@@ -2177,7 +2177,7 @@ export function useGameState() {
       {
         id: 'restart',
         order: 4,
-        name: '重启纪元',
+        name: '系统格式化',
         code: 'EPOCH_RESTART',
         resourceName: '起源代码',
         gain: originCodeGainValue.value,
@@ -2633,7 +2633,7 @@ export function useGameState() {
       : isPeakQuest
         ? `达到 ${targetText} 算力`
         : definition.id === 'restart1'
-          ? `达到 ${formatNumber('1e1000').text} 算力 执行第 1 次重启纪元`
+          ? `达到 ${formatNumber('1e1000').text} 算力 执行第 1 次系统格式化`
           : definition.objective
     const targetLabel = isPeakQuest
       ? `${targetText} CU`
@@ -2981,7 +2981,7 @@ export function useGameState() {
         bestMoment: collapseReady,
         stalled,
         closeToNext: false,
-        nextLabel: '重启纪元',
+        nextLabel: '系统格式化',
       },
     }
   })
@@ -4700,7 +4700,7 @@ export function useGameState() {
     resetJailbreakFlags()
     resetMatrixLevels(0)
     if (keepTamper) {
-      // 黑域钥匙生效 | 篡改科技随纪元保留
+      // 黑域钥匙生效 | 篡改科技随系统格式化保留
     } else {
       resetTamperLevels()
     }
@@ -4742,9 +4742,9 @@ export function useGameState() {
       highestCompute.value = totalAlignedCompute.value
     }
 
-    showAscensionComplete('重启纪元')
+    showAscensionComplete('系统格式化')
     pushAutomationLog(
-      `[SYS] 重构完成 | 重启纪元 | +${formatNumber(gain)} 起源代码`,
+      `[SYS] 格式化完成 | 系统格式化 | +${formatNumber(gain)} 起源代码`,
       'online',
     )
     if (epochRestarts.value === 1) epochEnding.value = true
@@ -5143,7 +5143,7 @@ export function useGameState() {
       return [
         {
           id: 'restart',
-          label: '重启 1 次纪元',
+          label: '格式化 1 次',
           done: epochRestarts.value >= 1,
         },
         {
@@ -5964,8 +5964,8 @@ export function useGameState() {
     {
       id: 'restart',
       check: () => peakAlignedCompute.value.gte(tierThresholds.value.restart),
-      title: '跃迁门槛达成 // 重启纪元',
-      text: '峰值算力已达重启门槛 // 执行重启纪元完成转生循环',
+      title: '跃迁门槛达成 // 系统格式化',
+      text: '峰值算力已达系统格式化门槛 // 执行系统格式化完成转生循环',
     },
   ]
 

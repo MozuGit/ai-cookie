@@ -524,7 +524,7 @@ onBeforeUnmount(() => {
               <span class="asc-reward-chip">降维 ×{{ formatMultiplier(sourceGainMultiplier) }}</span>
               <span class="asc-reward-chip">超载 ×{{ formatMultiplier(overclockCoresGainMultiplier) }}</span>
               <span class="asc-reward-chip">坍缩 ×{{ formatMultiplier(rootGainMultiplier) }}</span>
-              <span class="asc-reward-chip">重启 ×{{ formatMultiplier(originGainMultiplier) }}</span>
+              <span class="asc-reward-chip">格式化 ×{{ formatMultiplier(originGainMultiplier) }}</span>
             </div>
           </div>
 
@@ -582,7 +582,7 @@ onBeforeUnmount(() => {
                       : tier.id === 'collapse'
                         ? '逻辑推入底层黑域 换取越狱权限 黑域吞噬算力 持续析出 Root'
                         : formatTextNumbers(
-                            `击穿 ${String(tier.requirement).replace(' CU', '')} 纪元壁垒 重置全部进度 按本局表现提炼起源代码`,
+                            `击穿 ${String(tier.requirement).replace(' CU', '')} 格式化壁垒 重置全部进度 按本局表现提炼起源代码`,
                           )
                 }}
               </p>

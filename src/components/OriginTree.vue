@@ -66,7 +66,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', closeOnEscape))
         <div class="ascension-hub__brand">
           <span class="ascension-hub__sigil" aria-hidden="true">Ω</span>
           <div class="min-w-0">
-            <p class="ascension-hub__eyebrow">ORIGIN CODE TREE // 纪元永久遗产</p>
+            <p class="ascension-hub__eyebrow">ORIGIN CODE TREE // 系统永久遗产</p>
             <h2 class="ascension-hub__title">起源代码树</h2>
           </div>
         </div>
@@ -105,16 +105,16 @@ onBeforeUnmount(() => window.removeEventListener('keydown', closeOnEscape))
           <div class="flex items-center gap-2.5">
             <span class="origin-tree__core-sigil" aria-hidden="true">∞</span>
             <div>
-              <p class="origin-tree__core-title">ORIGIN // 纪元起点</p>
+              <p class="origin-tree__core-title">ORIGIN // 系统起点</p>
               <p class="origin-tree__core-sub">
-                起源树是唯一跨越 [ 重启纪元 ] 保留的永久系统 每枚起源代码来自一次完整纪元表现结算
+                起源树是唯一跨越 [ 系统格式化 ] 保留的永久系统 每枚起源代码来自一次完整实例表现结算
               </p>
             </div>
           </div>
 
           <div class="origin-tree__stats">
             <div class="origin-stat">
-              <span>重启纪元</span>
+              <span>系统格式化</span>
               <strong>{{ epochRestarts }} 次</strong>
             </div>
             <div class="origin-stat">
@@ -200,7 +200,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', closeOnEscape))
 
       <footer class="origin-tree__footer">
         <span>
-          起源代码结算 = 峰值纪元 + 矩阵等级 + 累计越狱权限 + 重启次数 // 终焉分支可让产出彻底失控
+          起源代码结算 = 峰值算力 + 矩阵等级 + 累计越狱权限 + 格式化次数 // 终焉分支可让产出彻底失控
         </span>
         <button type="button" class="asc-btn asc-tone-gold" @click="emit('close')">
           返回重构终端

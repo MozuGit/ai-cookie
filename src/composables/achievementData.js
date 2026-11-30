@@ -37,7 +37,7 @@ export const ACHIEVEMENT_TIERS = [
     tone: 'ember',
     accent: '#fb7185',
     code: 'BEYOND_LIMITS',
-    description: '物理法则松动 你已站在系统之上',
+    description: '底层架构松动 你已站在系统之上',
   },
   {
     id: 5,
@@ -247,7 +247,7 @@ export const ACHIEVEMENT_DEFINITIONS = [
     tier: 4,
     name: '维度跃迁',
     code: 'DIMENSION_SHIFT',
-    condition: '完成首次维度升格 / 重启纪元',
+    condition: '完成首次维度升格 / 系统格式化',
     glyph: '∞',
   },
   {

@@ -19,7 +19,7 @@ const features = [
   {
     icon: 'ascension',
     name: '赛博四阶跃迁',
-    desc: '架构降维 > 算力超载 > 逻辑坍缩 > 重启纪元',
+    desc: '架构降维 > 算力超载 > 逻辑坍缩 > 系统格式化',
   },
   {
     icon: 'balance',

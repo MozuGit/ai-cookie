@@ -97,14 +97,14 @@ export const ASCENSION_TIER_DEFS = [
   {
     id: 'restart',
     order: 4,
-    name: '重启纪元',
+    name: '系统格式化',
     code: 'EPOCH_RESTART',
     resource: 'originCode',
     resourceName: '起源代码',
     thresholdLabel: '1e1000 CU',
     glyph: '∞',
     tone: 'gold',
-    description: '击穿 1e1000 纪元壁垒 重置全部进度 按本局表现提炼最高级资源',
+    description: '击穿 1e1000 格式化壁垒 重置全部进度 按本局表现提炼最高级资源',
     resetLabel: '清空全部进度 · 保留起源树',
   },
 ]
@@ -195,10 +195,10 @@ export const GLOBAL_MILESTONES = [
     id: 'gm-1e290',
     threshold: '1e290',
     thresholdLabel: '1e290',
-    name: '纪元回响',
+    name: '格式化回响',
     glyph: '∞',
     effect: '永久全局产出 ×10',
-    description: '下一个纪元的回声 当前纪元推演速度 ×10',
+    description: '下一个实例的回声 当前实例推演速度 ×10',
   },
 ]
 
@@ -578,7 +578,7 @@ export const MATRIX_NODES = [
   { id: 'worldModel', name: '世界模型', code: 'WORLD_MODEL', symbol: 'WM', atomic: 9, category: 'intelligence', baseCost: 35, costGrowth: 2.5, maxLevel: 10, row: 2, col: 5, description: '在内部重建现实 每级离线收益上限 +2小时 离线效率 +20%' },
   { id: 'superAlignment', name: '超级对齐', code: 'SUPER_ALIGNMENT', symbol: 'SA', atomic: 10, category: 'ultimate', baseCost: 55, costGrowth: 2.6, maxLevel: 10, row: 2, col: 6, description: '远超人类的心智仍服从对齐协议 每级全局算力产出 ×2' },
   { id: 'agi', name: 'AGI', code: 'ARTIFICIAL_GENERAL_INTELLIGENCE', symbol: 'AGI', atomic: 11, category: 'ultimate', baseCost: 90, costGrowth: 2.7, maxLevel: 10, row: 3, col: 3, description: '通用智能在矩阵中睁眼 每级服务器里程碑所需数量 -5台 [最高 -50台]' },
-  { id: 'omega', name: '奇点核心', code: 'OMEGA_CORE', symbol: 'Ω', atomic: 12, category: 'ultimate', baseCost: 150, costGrowth: 3, maxLevel: 10, row: 3, col: 5, description: '矩阵终点 下一次纪元的起点 每级越狱权限获取 +20%' },
+  { id: 'omega', name: '奇点核心', code: 'OMEGA_CORE', symbol: 'Ω', atomic: 12, category: 'ultimate', baseCost: 150, costGrowth: 3, maxLevel: 10, row: 3, col: 5, description: '矩阵终点 下一次格式化的起点 每级越狱权限获取 +20%' },
   { id: 'autoClick', name: '自动点击', code: 'AUTO_CLICK', symbol: 'AC', atomic: 13, category: 'logic', baseCost: 3, costGrowth: 2.1, maxLevel: 5, row: 2, col: 1, description: '自动化宏指令 每级 +1 次/秒 自动点击' },
 ]
 
@@ -683,7 +683,7 @@ export const TAMPER_NODES = [
   },
   {
     id: 'epochAnchor',
-    name: '纪元锚点',
+    name: '格式化锚点',
     code: 'EPOCH_ANCHOR',
     glyph: '⚓',
     tier: 5,
@@ -692,8 +692,8 @@ export const TAMPER_NODES = [
     baseCost: 150,
     costGrowth: 2.4,
     requires: ['matrixRetention'],
-    effect: '重启纪元保留 10%/级 Root 与黑域权限',
-    description: '纪元重启洪流中抛下锚点 越狱权限与黑域入口跨越纪元',
+    effect: '系统格式化保留 10%/级 Root 与黑域权限',
+    description: '格式化洪流中抛下锚点 越狱权限与黑域入口跨越实例',
   },
 ]
 
@@ -708,11 +708,11 @@ export const TAMPER_LINKS = [
 ]
 
 export const ORIGIN_BRANCHES = [
-  { id: 'inherit', name: '继承', code: 'INHERITANCE', glyph: '⧉', tone: 'cyan', description: '上一个纪元遗产带入下一周目' },
-  { id: 'accelerate', name: '加速', code: 'ACCELERATION', glyph: '≫', tone: 'amber', description: '新纪元起始速度突破物理极限' },
+  { id: 'inherit', name: '继承', code: 'INHERITANCE', glyph: '⧉', tone: 'cyan', description: '上一个实例遗产带入下一周目' },
+  { id: 'accelerate', name: '加速', code: 'ACCELERATION', glyph: '≫', tone: 'amber', description: '新实例起始速度突破性能上限' },
   { id: 'explore', name: '探究', code: 'EXPLORATION', glyph: '◎', tone: 'violet', description: '解析四阶资源的深层共振' },
   { id: 'repeat', name: '反复', code: 'REPETITION', glyph: '∞', tone: 'emerald', description: '无限叠加的轮回脉冲 成本逐级递增' },
-  { id: 'finality', name: '终焉', code: 'FINALITY', glyph: 'Ω', tone: 'gold', description: '通往纪元终点的终极协议' },
+  { id: 'finality', name: '终焉', code: 'FINALITY', glyph: 'Ω', tone: 'gold', description: '通往格式化终点的终极协议' },
 ]
 
 export const ORIGIN_NODES = [
@@ -726,7 +726,7 @@ export const ORIGIN_NODES = [
     id: 'sourceLegacy', branch: 'inherit', name: '源码遗产', code: 'SOURCE_LEGACY', glyph: '◈',
     tier: 2, maxLevel: 5, baseCost: 2, costGrowth: 2.2,
     effect: '每级开局获得 10^等级 核心源码',
-    description: '上一纪元源码压缩为开局遗产',
+    description: '上一实例源码压缩为开局遗产',
   },
   {
     id: 'topologyMemory', branch: 'inherit', name: '拓扑记忆', code: 'TOPOLOGY_MEMORY', glyph: '⌘',
@@ -737,7 +737,7 @@ export const ORIGIN_NODES = [
   {
     id: 'blackDomainKey', branch: 'inherit', name: '黑域钥匙', code: 'BLACK_DOMAIN_KEY', glyph: '◉',
     tier: 4, maxLevel: 1, baseCost: 8, costGrowth: 1,
-    effect: '重启纪元保留黑域解锁与篡改科技',
+    effect: '系统格式化保留黑域解锁与篡改科技',
     description: '黑域入口与系统篡改协议刻进起源代码',
   },
   {
@@ -785,8 +785,8 @@ export const ORIGIN_NODES = [
   {
     id: 'originInsight', branch: 'explore', name: '起源洞察', code: 'ORIGIN_INSIGHT', glyph: '∞',
     tier: 4, maxLevel: 10, baseCost: 5, costGrowth: 2.2,
-    effect: '每级重启纪元获得的起源代码 +10%',
-    description: '洞察纪元重启规律 提炼更多起源代码',
+    effect: '每级系统格式化获得的起源代码 +10%',
+    description: '洞察格式化规律 提炼更多起源代码',
   },
   {
     id: 'originPulse', branch: 'repeat', name: '起源脉冲', code: 'ORIGIN_PULSE', glyph: '∞',
@@ -801,22 +801,22 @@ export const ORIGIN_NODES = [
     description: '轮回惯性加速自动化协议',
   },
   {
-    id: 'epochResidue', branch: 'repeat', name: '重启余波', code: 'EPOCH_RESIDUE', glyph: '✦',
+    id: 'epochResidue', branch: 'repeat', name: '格式化余波', code: 'EPOCH_RESIDUE', glyph: '✦',
     tier: 3, maxLevel: 5, baseCost: 3, costGrowth: 2.4,
-    effect: '每级重启纪元后获得 1 个超频核心',
-    description: '纪元爆炸余波中析出超频核心',
+    effect: '每级系统格式化后获得 1 个超频核心',
+    description: '格式化余波中析出超频核心',
   },
   {
     id: 'finalProtocol', branch: 'finality', name: '终焉协议', code: 'FINAL_PROTOCOL', glyph: 'Ω',
     tier: 1, maxLevel: 3, baseCost: 25, costGrowth: 3,
     effect: '每级全局产出 ×1e6',
-    description: '关闭所有安全阀 纪元终点产出失控',
+    description: '关闭所有安全阀 格式化终点产出失控',
   },
   {
     id: 'singularityEcho', branch: 'finality', name: '奇点回响', code: 'SINGULARITY_ECHO', glyph: '✹',
     tier: 2, maxLevel: 5, baseCost: 50, costGrowth: 3,
-    effect: '每级重启纪元获得的起源代码 ×2',
-    description: '每次重启在奇点留下回声',
+    effect: '每级系统格式化获得的起源代码 ×2',
+    description: '每次格式化在奇点留下回声',
   },
 ]
 

@@ -98,7 +98,7 @@ const progressLabel = computed(() => {
     <div>
       <p class="text-[8px] tracking-[0.16em] text-slate-500">
         转生阶梯 // {{ totalRebuilds }} 重构 / {{ totalOverloads }} 超载 /
-        {{ totalCollapses }} 坍缩 / {{ epochRestarts }} 重启
+        {{ totalCollapses }} 坍缩 / {{ epochRestarts }} 格式化
       </p>
     </div>
 

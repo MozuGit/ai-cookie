@@ -690,8 +690,8 @@ const coachingGuideLive = computed(() => {
         'restart',
         'tier-restart',
         'gold',
-        '重启纪元',
-        `点击高亮重启纪元 击穿 ${formatNumber('1e1000').text} 纪元壁垒`,
+        '系统格式化',
+        `点击高亮系统格式化 击穿 ${formatNumber('1e1000').text} 格式化壁垒`,
         `本局峰值 ${formatScientific(peakAlignedCompute.value)} / ${formatNumber('1e1000').text} CU`,
       )
     }
@@ -1159,7 +1159,7 @@ const coachingGuideLive = computed(() => {
         'core',
         'gold',
         `本局峰值积累至 ${formatNumber('1e1000').text}`,
-        `重启纪元需本局峰值击穿 ${formatNumber('1e1000').text} 继续扩张`,
+        `系统格式化需本局峰值击穿 ${formatNumber('1e1000').text} 继续扩张`,
         `本局峰值 ${formatScientific(peakAlignedCompute.value)} / ${formatNumber('1e1000').text} CU`,
       )
     }
@@ -1168,7 +1168,7 @@ const coachingGuideLive = computed(() => {
       'open-ascension',
       'gold',
       '进入重构终端',
-      '点击高亮跃迁入口 执行第一次重启纪元',
+      '点击高亮跃迁入口 执行第一次系统格式化',
       `本局峰值 ${formatScientific(peakAlignedCompute.value)} / ${formatNumber('1e1000').text} CU`,
     )
   }
@@ -2341,8 +2341,8 @@ onBeforeUnmount(() => {
               {{ formatNumber(originCode).text }}
             </span>
           </span>
-          <span class="origin-chip__count" :title="`已重启 ${epochRestarts} 次纪元`">
-            纪元 ×{{ epochRestarts }}
+          <span class="origin-chip__count" :title="`已格式化 ${epochRestarts} 次`">
+            格式化 ×{{ epochRestarts }}
           </span>
         </button>
       </div>
@@ -3546,7 +3546,7 @@ onBeforeUnmount(() => {
           <span class="dimension-toast__tag">
             <template v-if="ascensionNotice.tier === 'challenge-start'">挑战</template>
             <template v-else-if="ascensionNotice.tier === 'challenge-exit'">结算</template>
-            <template v-else-if="ascensionNotice.tier === 'restart'">纪元</template>
+            <template v-else-if="ascensionNotice.tier === 'restart'">格式化</template>
             <template v-else-if="ascensionNotice.tier === 'collapse'">坍缩</template>
             <template v-else>超载</template>
           </span>
@@ -3566,7 +3566,7 @@ onBeforeUnmount(() => {
             <span class="opacity-70">
               · 累计 {{ formatNumber(ascensionNotice.total).text }}
               <template v-if="ascensionNotice.tier === 'restart'">
-                · 第 {{ ascensionNotice.epoch }} 次重启
+                · 第 {{ ascensionNotice.epoch }} 次格式化
               </template>
             </span>
           </span>

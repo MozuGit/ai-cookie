@@ -78,8 +78,8 @@ export const SPEEDRUN_PHASES = [
     name: '创世与起源',
     short: '创世',
     title: '阶段四 // 创世与起源',
-    objective: '重启纪元并升级起源树 体验完整转生循环',
-    effects: ['重启纪元门槛降至 1e200', '赠送 1000 起源代码'],
+    objective: '系统格式化并升级起源树 体验完整转生循环',
+    effects: ['系统格式化门槛降至 1e200', '赠送 1000 起源代码'],
   },
 ]
 

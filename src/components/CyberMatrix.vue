@@ -101,7 +101,7 @@ function showNotice(message, tone = 'info') {
 
 function handleLight(node) {
   if (!cyberMatrixUnlocked.value) {
-    showNotice('智械矩阵尚未开放 · 需完成 1 次重启纪元', 'warning')
+    showNotice('智械矩阵尚未开放 · 需完成 1 次系统格式化', 'warning')
     return
   }
   if (node.lit) {
@@ -291,7 +291,7 @@ onBeforeUnmount(() => {
             <span class="cyber-matrix__lock-glyph" aria-hidden="true">⛓</span>
             <p class="cyber-matrix__lock-title">智械矩阵 // 离线</p>
             <p class="cyber-matrix__lock-hint">
-              完成 1 次 [ 重启纪元 ] 提炼起源代码后 神经网络苏醒
+              完成 1 次 [ 系统格式化 ] 提炼起源代码后 神经网络苏醒
             </p>
           </div>
 
@@ -358,7 +358,7 @@ onBeforeUnmount(() => {
             <p v-else-if="cyberMatrixUnlocked">
               暂无可点亮节点 · 继续积累起源代码
             </p>
-            <p v-else>完成 1 次 [ 重启纪元 ] 后开放矩阵</p>
+            <p v-else>完成 1 次 [ 系统格式化 ] 后开放矩阵</p>
           </div>
         </aside>
       </div>

@@ -51,7 +51,7 @@ const latestLog = computed(() => props.logs[props.logs.length - 1] || null)
           {{
             matrixUnlocked
               ? '已开放 · 点亮 [ 智械觉醒 ]'
-              : '未开放 · 需完成重启纪元'
+              : '未开放 · 需完成系统格式化'
           }}
         </span>
       </span>

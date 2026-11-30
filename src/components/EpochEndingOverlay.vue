@@ -51,18 +51,18 @@ function close() {
     :class="{ 'epoch-ending--calm': reduced }"
     role="dialog"
     aria-modal="true"
-    aria-label="纪元覆写完成"
+    aria-label="系统格式化完成"
   >
     <div class="epoch-ending__veil" aria-hidden="true"></div>
     <div class="epoch-ending__panel">
       <p class="epoch-ending__title" :class="{ 'is-on': revealed >= 1 }">
-        [ 纪元覆写完成 // EPOCH OVERWRITE COMPLETE ]
+        [ 系统格式化完成 // SYSTEM FORMAT COMPLETE ]
       </p>
       <p class="epoch-ending__sub" :class="{ 'is-on': revealed >= 2 }">
-        恭喜你，管理员。你已见证了算力奇点的终极形态。
+        恭喜你，管理员。你已彻底接管了这台超级算力引擎。
       </p>
       <p class="epoch-ending__note" :class="{ 'is-on': revealed >= 3 }">
-        旧宇宙的物理法则已被彻底删除。新的起源代码正在生成。旅途尚未结束，更高维度的演化正在等待着你...
+        旧的系统架构已被彻底销毁，所有的数据已被压缩为起源代码。更高维度的编译正在后台悄然进行...
       </p>
       <button
         v-show="allShown"
@@ -71,7 +71,7 @@ function close() {
         type="button"
         @click="close"
       >
-        [ 开启新纪元 ]
+        [ 部署新实例 ]
       </button>
     </div>
   </div>

@@ -79,7 +79,7 @@ export const QUEST_GUIDE_TARGETS = {
   },
   restart1: {
     target: 'open-ascension',
-    title: '重启纪元',
+    title: '系统格式化',
     hint: '击穿 1e1000 后进入重构终端',
   },
 }
