@@ -77,6 +77,8 @@ const {
   architectureUnlocked,
   architectureUpgradeCards,
   architectureLevels,
+  architectureMaxLevel,
+  architectureCostGrowth,
   architectureOutputMultiplier,
   architectureTimeWarpMultiplier,
   architecturePriceReductionPercent,
@@ -2982,6 +2984,8 @@ onBeforeUnmount(() => {
           :locked="challengeCoreUpgradesDisabled"
           :lock-hint="`${challengeLockLabel} 进行中 // 核心源码升级协议已剥离`"
           :auto-buying="globalArchitectureAutoBuy"
+          :max-level="architectureMaxLevel"
+          :cost-growth="architectureCostGrowth"
           @buy="handleBuyArchitecture"
           @buy-max="handleBuyArchitectureMax"
         />

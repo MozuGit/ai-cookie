@@ -141,6 +141,7 @@ const HARDWARE_DIRECT_PRICE_MULTIPLIER = 0.75
 const HARDWARE_DIRECT_MIN_PRICE_MULTIPLIER = 0.02
 const ARCHITECTURE_COST_GROWTH = 5
 const ARCHITECTURE_MAX_LEVEL = 300
+const ARCHITECTURE_MAX_LEVEL_SPEEDRUN = 1000
 const ARCHITECTURE_AUTO_BUY_INTERVAL_MS = 1000
 const ARCHITECTURE_OUTPUT_FACTOR = 2
 const ARCHITECTURE_CLICK_FACTOR = 3
@@ -946,7 +947,8 @@ function getArchitectureLevelCost(
 function readArchitectureLevel(value) {
   if (value === true) return 1
   if (typeof value === 'number' && Number.isFinite(value) && value > 0) {
-    return Math.min(ARCHITECTURE_MAX_LEVEL, Math.floor(value))
+    // 存档读取按极速上限收敛 | 普通模式仅限制继续购买
+    return Math.min(ARCHITECTURE_MAX_LEVEL_SPEEDRUN, Math.floor(value))
   }
   return 0
 }
@@ -1016,6 +1018,10 @@ export function useGameState() {
     isSpeedrunMode.value
       ? SPEEDRUN_TUNING.architectureCostGrowth
       : ARCHITECTURE_COST_GROWTH,
+  )
+  // 架构等级上限 | 极速模式解除 300 级锁 提升至 1000
+  const architectureMaxLevel = computed(() =>
+    isSpeedrunMode.value ? ARCHITECTURE_MAX_LEVEL_SPEEDRUN : ARCHITECTURE_MAX_LEVEL,
   )
   const speedrunArchitectureGainScale = computed(() =>
     isSpeedrunMode.value ? SPEEDRUN_TUNING.architectureGainScale : 1,
@@ -3178,7 +3184,7 @@ export function useGameState() {
   const architectureUpgradeCards = computed(() =>
     ARCHITECTURE_UPGRADES.map((upgrade, index) => {
       const level = architectureLevels[upgrade.id] ?? 0
-      const isMax = level >= ARCHITECTURE_MAX_LEVEL
+      const isMax = level >= architectureMaxLevel.value
       const nextCost = isMax
         ? null
         : getArchitectureLevelCost(
@@ -3884,7 +3890,7 @@ export function useGameState() {
       let cheapestCost = Infinity
       for (const upgrade of ARCHITECTURE_UPGRADES) {
         const level = architectureLevels[upgrade.id] ?? 0
-        if (level >= ARCHITECTURE_MAX_LEVEL) continue
+        if (level >= architectureMaxLevel.value) continue
         const cost = getArchitectureLevelCost(
           upgrade.baseCost,
           level,
@@ -4061,7 +4067,7 @@ export function useGameState() {
     if (!upgrade) return false
 
     const level = architectureLevels[id] ?? 0
-    if (level >= ARCHITECTURE_MAX_LEVEL) return false
+    if (level >= architectureMaxLevel.value) return false
 
     const cost = getArchitectureLevelCost(
       upgrade.baseCost,
@@ -4083,9 +4089,10 @@ export function useGameState() {
     if (!upgrade) return 0
 
     let purchased = 0
-    while (purchased < ARCHITECTURE_MAX_LEVEL) {
+    const levelCap = architectureMaxLevel.value
+    while (purchased < levelCap) {
       const level = architectureLevels[id] ?? 0
-      if (level >= ARCHITECTURE_MAX_LEVEL) break
+      if (level >= levelCap) break
 
       const cost = getArchitectureLevelCost(
         upgrade.baseCost,
@@ -7488,6 +7495,8 @@ export function useGameState() {
     architectureUnlocked,
     architectureUpgradeCards,
     architectureLevels,
+    architectureMaxLevel,
+    architectureCostGrowth: speedrunArchitectureGrowth,
     architectureOutputMultiplier: outputMultiplier,
     architectureClickMultiplier,
     architectureTimeWarpMultiplier,

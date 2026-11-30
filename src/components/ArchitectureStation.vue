@@ -9,6 +9,8 @@ defineProps({
   locked: { type: Boolean, default: false },
   lockHint: { type: String, default: '' },
   autoBuying: { type: Boolean, default: false },
+  maxLevel: { type: Number, default: 300 },
+  costGrowth: { type: Number, default: 5 },
 })
 
 defineEmits(['buy', 'buy-max'])
@@ -57,7 +59,7 @@ defineEmits(['buy', 'buy-max'])
           <span class="architecture-auto-badge__dot" aria-hidden="true"></span>
           自动升级已接管
         </span>
-        <span class="text-[10px] tracking-[0.06em] text-slate-500">无限升级 · 费用 ×5/级</span>
+        <span class="text-[10px] tracking-[0.06em] text-slate-500">Lv.上限 {{ maxLevel }} · 费用 ×{{ costGrowth }}/级</span>
       </span>
     </div>
 
@@ -171,7 +173,7 @@ defineEmits(['buy', 'buy-max'])
     </div>
 
     <p class="mt-3 border-t border-amber-900/35 pt-2.5 text-[10px] leading-relaxed tracking-[0.02em] text-slate-500">
-      升级费用每级 ×5 指数增长
+      升级费用每级 ×{{ costGrowth }} 指数增长 · 等级上限 {{ maxLevel }}
       <span class="text-amber-500">一键升级连续购买直到源码不足</span>
     </p>
   </div>
