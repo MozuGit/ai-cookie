@@ -123,10 +123,10 @@ export const GLOBAL_MILESTONES = [
     id: 'gm-1e40',
     threshold: '1e40',
     thresholdLabel: '1e40',
-    name: '自治采购',
+    name: '自动升级',
     glyph: '⚙',
-    effect: '自动采购频率 ×2',
-    description: '集群自行扩张 点亮神经拓扑 [ 终端接管 ] 或智械矩阵 [ 自动采购 ] 后 自动采购频率 ×2',
+    effect: '自动购买架构升级站永久升级',
+    description: '自动购买 架构升级站 中的所有可用升级',
   },
   {
     id: 'gm-1e45',

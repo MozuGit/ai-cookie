@@ -141,6 +141,7 @@ const HARDWARE_DIRECT_PRICE_MULTIPLIER = 0.75
 const HARDWARE_DIRECT_MIN_PRICE_MULTIPLIER = 0.02
 const ARCHITECTURE_COST_GROWTH = 5
 const ARCHITECTURE_MAX_LEVEL = 300
+const ARCHITECTURE_AUTO_BUY_INTERVAL_MS = 1000
 const ARCHITECTURE_OUTPUT_FACTOR = 2
 const ARCHITECTURE_CLICK_FACTOR = 3
 const ARCHITECTURE_TIME_FACTOR = 1.5
@@ -1293,6 +1294,7 @@ export function useGameState() {
   let matrixAutoClickBuffer = 0
   let baseAutoClickBuffer = 0
   let autoBuySweepBuffer = 0
+  let architectureAutoBuyBuffer = 0
   let adminAutoAscensionHoldUntil = 0
 
   const jailbreakFlags = {
@@ -1356,6 +1358,11 @@ export function useGameState() {
   const globalAutoBuyUnlocked = computed(() => matrixNodeLit('auto-6'))
 
   const globalAutoAlgorithmActive = computed(() => matrixNodeLit('auto-6'))
+
+  // 自动架构升级 | 1e40 里程碑解锁 全局总控点亮后并入同一通道 两者任一即生效
+  const globalArchitectureAutoBuy = computed(
+    () => Boolean(globalMilestones['gm-1e40']) || matrixNodeLit('auto-6'),
+  )
 
   const matrixKeepServerRatio = computed(() => {
     if (!matrixNodeLit('source-3')) return 0
@@ -3859,6 +3866,42 @@ export function useGameState() {
       purchased += 1
       pushAutomationLog(
         `[MATRIX] 自动算法升级 | 编译 [ ${upgrade.name} ]`,
+        'online',
+      )
+    }
+
+    return purchased
+  }
+
+  // 自动架构升级 | 每秒挑最便宜的可用升级 源码足额即扣费升一级 循环至买不起
+  function autoBuyArchitectureUpgrades() {
+    if (challengeCoreUpgradesDisabled.value) return 0
+    let purchased = 0
+
+    for (;;) {
+      const budget = Math.floor(clampGameAmount(coreSource.value))
+      let cheapest = null
+      let cheapestCost = Infinity
+      for (const upgrade of ARCHITECTURE_UPGRADES) {
+        const level = architectureLevels[upgrade.id] ?? 0
+        if (level >= ARCHITECTURE_MAX_LEVEL) continue
+        const cost = getArchitectureLevelCost(
+          upgrade.baseCost,
+          level,
+          speedrunArchitectureGrowth.value,
+        )
+        if (cost > budget || cost >= cheapestCost) continue
+        cheapest = upgrade
+        cheapestCost = cost
+      }
+      if (!cheapest) break
+      if (!buyArchitectureUpgrade(cheapest.id)) break
+      purchased += 1
+    }
+
+    if (purchased > 0) {
+      pushAutomationLog(
+        `[MATRIX] 自动架构升级 | ${purchased} 级`,
         'online',
       )
     }
@@ -7325,6 +7368,17 @@ export function useGameState() {
       autoBuyProtocolMatrix()
     }
 
+    // 自动架构升级 | 每 1 秒检查一次核心源码 可负担任意升级就立刻兑换
+    if (globalArchitectureAutoBuy.value) {
+      architectureAutoBuyBuffer += TICK_MS
+      if (architectureAutoBuyBuffer >= ARCHITECTURE_AUTO_BUY_INTERVAL_MS) {
+        architectureAutoBuyBuffer = 0
+        if (!suppressed) autoBuyArchitectureUpgrades()
+      }
+    } else if (architectureAutoBuyBuffer > 0) {
+      architectureAutoBuyBuffer = 0
+    }
+
     if (!autoAscensionHeld) {
       runAutoAscension({ suppressed })
     }
@@ -7337,6 +7391,7 @@ export function useGameState() {
     matrixAutoClickBuffer = 0
     baseAutoClickBuffer = 0
     autoBuySweepBuffer = 0
+    architectureAutoBuyBuffer = 0
     totalAlignedCompute.value = toBigNumber(totalAlignedCompute.value)
     lifetimeAlignedCompute.value = toBigNumber(lifetimeAlignedCompute.value)
     peakAlignedCompute.value = toBigNumber(peakAlignedCompute.value)
@@ -7427,6 +7482,7 @@ export function useGameState() {
     coreSourceComputeMultiplier,
     globalAutoBuyUnlocked,
     runGlobalAutoBuy,
+    globalArchitectureAutoBuy,
     topologyUnlocked,
     advancedPanelsUnlocked,
     architectureUnlocked,

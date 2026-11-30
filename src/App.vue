@@ -72,6 +72,7 @@ const {
   topologyUnlocked,
   globalAutoBuyUnlocked,
   runGlobalAutoBuy,
+  globalArchitectureAutoBuy,
   advancedPanelsUnlocked,
   architectureUnlocked,
   architectureUpgradeCards,
@@ -2980,6 +2981,7 @@ onBeforeUnmount(() => {
           :rebuilds="totalRebuilds"
           :locked="challengeCoreUpgradesDisabled"
           :lock-hint="`${challengeLockLabel} 进行中 // 核心源码升级协议已剥离`"
+          :auto-buying="globalArchitectureAutoBuy"
           @buy="handleBuyArchitecture"
           @buy-max="handleBuyArchitectureMax"
         />

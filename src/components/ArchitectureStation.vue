@@ -8,6 +8,7 @@ defineProps({
   rebuilds: { type: Number, default: 0 },
   locked: { type: Boolean, default: false },
   lockHint: { type: String, default: '' },
+  autoBuying: { type: Boolean, default: false },
 })
 
 defineEmits(['buy', 'buy-max'])
@@ -41,7 +42,9 @@ defineEmits(['buy', 'buy-max'])
       </div>
     </div>
 
-    <div class="mt-3 flex items-center justify-between border-y border-amber-800/35 py-2">
+    <div
+      class="mt-3 flex flex-wrap items-center justify-between gap-x-2 gap-y-1 border-y border-amber-800/35 py-2"
+    >
       <span class="flex items-center gap-1.5 text-[10px] tracking-[0.1em] text-amber-400/80">
         <GameIcon name="architecture" :size="13" class="cyber-icon--inline" />
         架构实验室
@@ -49,8 +52,19 @@ defineEmits(['buy', 'buy-max'])
       <span v-if="locked" class="text-[10px] tracking-[0.08em] text-rose-400">
         协议封锁 // LOCKED
       </span>
-      <span v-else class="text-[10px] tracking-[0.06em] text-slate-500">无限升级 · 费用 ×5/级</span>
+      <span v-else class="flex items-center gap-1.5">
+        <span v-if="autoBuying" class="architecture-auto-badge">
+          <span class="architecture-auto-badge__dot" aria-hidden="true"></span>
+          自动升级已接管
+        </span>
+        <span class="text-[10px] tracking-[0.06em] text-slate-500">无限升级 · 费用 ×5/级</span>
+      </span>
     </div>
+
+    <p v-if="autoBuying && !locked" class="architecture-auto-notice mt-2" role="status">
+      <span class="architecture-auto-notice__pulse" aria-hidden="true"></span>
+      每秒检测核心源码 // 可负担即自动购买最便宜升级
+    </p>
 
     <div
       v-if="locked"
