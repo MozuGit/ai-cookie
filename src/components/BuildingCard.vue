@@ -17,6 +17,14 @@ const maxBuyText = computed(() =>
     ? formatNumber(props.card.maxQuantity).text
     : String(props.card.maxQuantity),
 )
+const countLabel = computed(() =>
+  Math.floor(Number(props.card.count) || 0).toLocaleString('en-US'),
+)
+const growthLabel = computed(() => {
+  const growth = Number(props.card.priceGrowth)
+  if (!Number.isFinite(growth) || growth <= 1) return null
+  return growth.toFixed(3).replace(/0+$/, '').replace(/\.$/, '')
+})
 const deployLabel = computed(() => {
   if (!props.card.isMaxMode) return `×${props.card.purchaseCount}`
   return props.card.canAfford ? `MAX (${maxBuyText.value}台)` : 'MAX'
@@ -147,7 +155,7 @@ onBeforeUnmount(() => {
                 : 'border-cyan-900/70 text-slate-500'
             "
           >
-            ×{{ card.count }}
+            ×{{ countLabel }}
           </span>
         </div>
 
@@ -171,6 +179,10 @@ onBeforeUnmount(() => {
             <span :class="card.count > 0 ? 'text-slate-200' : 'text-slate-600'">
               {{ formatNumber(card.totalCps).text }}/秒
             </span>
+          </span>
+          <span v-if="growthLabel" class="flex items-center gap-1.5">
+            <span class="text-slate-500">涨价</span>
+            <span class="text-slate-400">×{{ growthLabel }}/台</span>
           </span>
         </div>
       </div>

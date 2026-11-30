@@ -89,7 +89,6 @@ const {
   totalRebuilds,
   cps,
   clickGain,
-  priceGrowth,
   totalNodes,
   alignment,
   lastSavedAt,
@@ -2819,7 +2818,7 @@ onBeforeUnmount(() => {
 
         <p class="holo-note mt-3">
           部署推理节点 扩张算力集群
-          <strong>每次部署使该节点成本 ×{{ formatMultiplier(priceGrowth) }}</strong> 批量采购按几何级数结算
+          <strong>01 → 08 号节点价格曲线逐级陡升</strong> 批量采购按几何级数结算
         </p>
 
         <div class="bay-total">
@@ -2827,7 +2826,7 @@ onBeforeUnmount(() => {
             总产出
             <strong class="text-cyan-300">{{ formatNumber(cps).text }} CU/S</strong>
           </span>
-          <span>涨价系数 ×{{ formatMultiplier(priceGrowth) }} / 台</span>
+          <span>数量阶梯 // 低级节点可堆叠至十万级</span>
         </div>
       </div>
 

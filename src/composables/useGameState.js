@@ -188,6 +188,8 @@ const SPEEDRUN_FIRST_REBUILD_MIN_CLICKS = 5
 const SPEEDRUN_FIRST_REBUILD_MIN_SERVERS = 3
 const BASE_PRICE_GROWTH = GAME_BALANCE.server.priceGrowth
 const SMUGGLING_PRICE_GROWTH = 1.1
+// 自动采购每级只动用剩余算力的一部分 | 低级节点先被买爆 溢出预算才流向下一级
+const AUTO_BUY_TIER_SHARE = 0.7
 const MAIN_QUEST_NOTICE_MS = 4200
 const MAIN_QUEST_PHASES = [
   { id: 'init', index: 1, cn: '一', name: '系统初始化', short: '初始化' },
@@ -703,6 +705,7 @@ const BUILDING_BLUEPRINTS = [
     ...building,
     basePrice: balance?.basePrice ?? 1,
     baseCps: balance?.baseCps ?? 1,
+    priceGrowth: balance?.priceGrowth ?? BASE_PRICE_GROWTH,
   }
 })
 
@@ -1649,14 +1652,17 @@ export function useGameState() {
     Math.min(98, Math.round((1 - priceMultiplier.value) * 100)),
   )
 
-  const priceGrowth = computed(() => {
-    // 急速模式压平价格增长曲线 1.15 → 1.05 | 优先级最高 | 不动飞升门槛只动底层曲线
+  // 常规模式走每级独立曲线 | 01 最平缓可堆叠至十万级 08 最陡只买得起数百台
+  // 演练 / 急速 / 硬件走私沿用全局覆盖值
+  function resolvePriceGrowth(building) {
     if (isSpeedrunMode.value) return SPEEDRUN_TUNING.priceGrowth
     if (challengeRestrictions.value?.priceGrowth) {
       return challengeRestrictions.value.priceGrowth
     }
-    return hardwareSmugglingOwned.value ? SMUGGLING_PRICE_GROWTH : BASE_PRICE_GROWTH
-  })
+    if (hardwareSmugglingOwned.value) return SMUGGLING_PRICE_GROWTH
+    const growth = Number(building?.priceGrowth)
+    return Number.isFinite(growth) && growth > 1 ? growth : BASE_PRICE_GROWTH
+  }
 
   const jailbreakUnlocked = computed(
     () => totalRebuilds.value >= JAILBREAK_UNLOCK_REBUILDS,
@@ -2794,7 +2800,7 @@ export function useGameState() {
         building,
         1,
         effectivePriceMultiplier.value,
-        priceGrowth.value,
+        resolvePriceGrowth(building),
       )
       if (!Number.isFinite(price) || price > productionHorizon) continue
       const unitBaseCps = buildingBaseCps(building)
@@ -2980,7 +2986,7 @@ export function useGameState() {
       return getMaxAffordableQuantity(
         building,
         effectivePriceMultiplier.value,
-        priceGrowth.value,
+        resolvePriceGrowth(building),
         totalAlignedCompute.value,
         remainingSlots,
       )
@@ -2993,7 +2999,7 @@ export function useGameState() {
       building,
       1,
       effectivePriceMultiplier.value,
-      priceGrowth.value,
+      resolvePriceGrowth(building),
     )
     const isMaxMode = buyMode.value === 'max'
     const quantity = resolvePurchaseQuantity(building)
@@ -3003,7 +3009,7 @@ export function useGameState() {
             building,
             quantity,
             effectivePriceMultiplier.value,
-            priceGrowth.value,
+            resolvePriceGrowth(building),
           )
         : 0
     return {
@@ -3050,6 +3056,7 @@ export function useGameState() {
       }
       return {
         ...building,
+        priceGrowth: resolvePriceGrowth(building),
         baseCps: Math.floor(
           clampGameAmount(
             unitBaseCps * algorithmGlobalMultiplier.value * speedrunNodeSurgeMultiplier.value,
@@ -3717,7 +3724,7 @@ export function useGameState() {
             building,
             quantity,
             effectivePriceMultiplier.value,
-            priceGrowth.value,
+            resolvePriceGrowth(building),
           )
     if (!Number.isFinite(totalPrice)) return false
     if (totalAlignedCompute.value.lt(totalPrice)) return false
@@ -3766,11 +3773,13 @@ export function useGameState() {
     if (challengeRestrictions.value?.noAutoBuy) return 0
 
     const multiplier = effectivePriceMultiplier.value
-    const growth = priceGrowth.value
     const challengeMax = challengeRestrictions.value?.maxBuildingIndex
     const tierLimit = ignoreTierLimit ? buildings.length : autoBuyTierLimit.value
 
-    for (let index = buildings.length - 1; index >= 0; index -= 1) {
+    // 填坑式采购 | 永远从 01 号开始向上遍历
+    // 每级最多动用剩余算力的 70% 先买爆低级节点 溢出预算自然流向下一级
+    // 高级节点只有在低级节点吃不下的预算里分一杯羹
+    for (let index = 0; index < buildings.length; index += 1) {
       if (index + 1 > tierLimit) continue
       const building = buildings[index]
       if (challengeMax && index + 1 > challengeMax) continue
@@ -3783,11 +3792,23 @@ export function useGameState() {
       )
       if (remainingSlots <= 0) continue
 
+      const growth = resolvePriceGrowth(building)
+      let allowance = totalAlignedCompute.value
+        .mul(AUTO_BUY_TIER_SHARE)
+        .floor()
+      const firstUnitPrice = getBulkPrice(building, 1, multiplier, growth)
+      if (
+        allowance.lt(firstUnitPrice) &&
+        totalAlignedCompute.value.gte(firstUnitPrice)
+      ) {
+        allowance = totalAlignedCompute.value
+      }
+
       const quantity = getMaxAffordableQuantity(
         building,
         multiplier,
         growth,
-        totalAlignedCompute.value,
+        allowance,
         remainingSlots,
       )
       if (quantity <= 0) continue
@@ -7421,7 +7442,6 @@ export function useGameState() {
     matrixAutoClickPulse,
     cps,
     clickGain,
-    priceGrowth,
     totalNodes,
     alignment,
     singularityReady,
