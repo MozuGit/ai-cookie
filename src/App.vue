@@ -96,7 +96,6 @@ const {
   isCrisis,
   crisisAlignment,
   crisisWarningActive,
-  firstCrisisPending,
   crisisProgress,
   crisisQteAngle,
   crisisQteSafe,
@@ -496,9 +495,7 @@ const coachingGuideLive = computed(() => {
   const quest = mainQuestCard.value
   const questId = quest?.id ?? null
 
-  // 首次危机待发 | 等待爆发期间静默全部引导悬浮框 | 保持面板倒计时专注
-  if (firstCrisisPending.value) return null
-  // 接管任务倒计时 | 爆发前同样静默
+  // 首危机倒计时期间保持新手引导 | 仅接管任务等待爆发时静默
   if (questId === 'takeover' && !isCrisis.value) return null
 
   const firstServer = buildingCards.value[0]
@@ -705,9 +702,9 @@ const coachingGuideLive = computed(() => {
       'awaken',
       'core',
       'amber',
-      '点击 [ 对齐核心 ]',
-      '点击中央高亮对齐核心 获取第一批算力',
-      `每次点击 +${formatNumber(clickGain.value).text} CU · 首次输入即可完成`,
+      '点击核心',
+      '点击核心 获取第一笔算力',
+      `每次点击 +${formatNumber(clickGain.value).text} CU · 首次点击即可完成`,
     )
   }
 
@@ -819,14 +816,23 @@ const coachingGuideLive = computed(() => {
     const price = homePc.unitPrice
     const budget = totalAlignedCompute.value
     if (budget.lt(price)) {
-      if (serversOpen) return null
+      if (serversOpen) {
+        return strip(
+          'homepc-budget',
+          'deploy-home',
+          'cyan',
+          '算力不足 // 先积累预算',
+          '关闭面板后点击中央核心积累算力',
+          `家用主机 ${formatNumber(price).text} CU · 当前 ${formatNumber(budget).text} CU`,
+        )
+      }
       return strip(
-        'homepc-wait',
-        'deploy-home',
+        'homepc-budget',
+        'core',
         'cyan',
-        '等待算力达标',
-        `预算 ${formatNumber(budget).text} / ${formatNumber(price).text} CU · 自动产出中`,
-        '继续点击核心积累算力 准备购买家用主机',
+        '积累采购预算',
+        '点击高亮对齐核心积累算力 预算达标后部署家用主机',
+        `当前 ${formatNumber(budget).text} / ${formatNumber(price).text} CU`,
       )
     }
     if (serversOpen && serverTab.value === 'algorithms') {
@@ -1213,8 +1219,6 @@ watch([() => mainQuestCard.value?.id, activeDrawer, serverTab, ascensionOpen], (
 // 情境引导优先 | 等待态或特殊面板使用字典兜底 | 覆盖 24 个任务
 const smartGuide = computed(() => {
   if (!guideEligible.value) return null
-  // 首次危机待发 | 等待爆发期间字典兜底同样静默
-  if (firstCrisisPending.value) return null
   if (coachingGuide.value) return coachingGuide.value
   if (challengeActive.value || blackDomainActive.value) return null
   if (

@@ -4,8 +4,8 @@ import { formatTextNumbers } from './useGameState'
 export const QUEST_GUIDE_TARGETS = {
   awaken: {
     target: 'core',
-    title: '点击对齐核心',
-    hint: '点击中央大圆盘 获取第一批算力',
+    title: '点击核心',
+    hint: '点击核心 获取第一笔算力',
   },
   laptop: {
     target: 'deploy-first',

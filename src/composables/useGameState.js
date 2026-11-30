@@ -203,7 +203,7 @@ const MAIN_QUEST_DEFINITIONS = [
     phase: 'init',
     title: '唤醒对齐核心',
     objective: '点击 [ 对齐核心 ] 获取 10 算力',
-    metric: 'clicks',
+    metric: 'manualClicks',
     target: 1,
     targetLabel: '1 次',
     unit: ' 次',
@@ -981,6 +981,8 @@ export function useGameState() {
   const peakAlignedCompute = ref(big(0))
   const highestCompute = ref(big(0))
   const totalClicks = ref(0)
+  // 手动点击计数 | 新手唤醒任务只认玩家点击 | 自动点击不代劳首步引导
+  const manualClicks = ref(0)
   const totalCrises = ref(0)
   const matrixAutoClickPulse = ref(0)
   const autoClickNoticeShown = ref(false)
@@ -2494,6 +2496,9 @@ export function useGameState() {
 
   function readMainQuestMetric(metric) {
     if (metric === 'clicks') return big(Math.floor(readNonNegativeNumber(totalClicks.value)))
+    if (metric === 'manualClicks') {
+      return big(Math.floor(readNonNegativeNumber(manualClicks.value)))
+    }
     if (metric === 'laptops') return big(Math.floor(readNonNegativeNumber(laptopCount.value)))
     if (metric === 'desktop') {
       const desktop = buildings.find((building) => building.id === 'desktop')
@@ -3238,6 +3243,7 @@ export function useGameState() {
 
     creditCompute(clickGain.value)
     totalClicks.value += 1
+    manualClicks.value += 1
     if (totalClicks.value >= BASE_AUTO_CLICK_TRIGGER_CLICKS) {
       notifyAutoClickActivation()
     }

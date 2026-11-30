@@ -418,6 +418,8 @@ function validate() {
     scheduleEvaluate()
     return
   }
+  // Vue 重渲染会覆写目标 class | 轻量校验时补回高亮
+  applyTargetHighlight(el)
   const box = {
     left: Math.max(raw.left, 0),
     top: Math.max(raw.top, 0),
