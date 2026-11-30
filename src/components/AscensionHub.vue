@@ -1085,7 +1085,7 @@ onBeforeUnmount(() => {
                 黑域持续吞噬算力 流失算力提炼为越狱权限 系统篡改协议永久强化黑域与全局生产
               </p>
             </div>
-            <span class="asc-resource asc-tone-violet">
+            <span class="asc-resource asc-resource--hero asc-tone-violet">
               <span>越狱权限</span>
               <strong>{{ formatScientific(rootAccess) }}</strong>
             </span>
@@ -1121,7 +1121,7 @@ onBeforeUnmount(() => {
               </div>
               <button
                 type="button"
-                class="asc-btn asc-btn--primary"
+                class="asc-btn asc-btn--primary black-status__cta"
                 data-guide="blackdomain-entry"
                 :class="blackDomainActive ? 'asc-btn--danger' : 'asc-tone-violet'"
                 :disabled="challengeActive"
@@ -1142,62 +1142,68 @@ onBeforeUnmount(() => {
                   消耗越狱权限编译篡改节点 前置节点点亮后继续深入
                 </p>
               </div>
-              <span class="asc-reward-chip">黑域等级 {{ tamperCards.filter((n) => n.level > 0).length }} / {{ tamperCards.length }}</span>
+              <span class="asc-reward-chip asc-reward-chip--hero">黑域等级 {{ tamperCards.filter((n) => n.level > 0).length }} / {{ tamperCards.length }}</span>
             </div>
 
-            <div class="tamper-tree">
-              <svg
-                class="tamper-tree__lines"
-                viewBox="0 0 100 100"
-                preserveAspectRatio="none"
-                aria-hidden="true"
-              >
-                <line
-                  v-for="line in tamperLines"
-                  :key="`${line.from}-${line.to}`"
-                  :x1="line.start.x"
-                  :y1="line.start.y"
-                  :x2="line.end.x"
-                  :y2="line.end.y"
-                  class="tamper-line"
-                  :class="{ 'tamper-line--lit': line.lit }"
-                />
-              </svg>
+            <div class="tamper-tree-scroll">
+              <div class="tamper-tree">
+                <svg
+                  class="tamper-tree__lines"
+                  viewBox="0 0 100 100"
+                  preserveAspectRatio="none"
+                  aria-hidden="true"
+                >
+                  <line
+                    v-for="line in tamperLines"
+                    :key="`${line.from}-${line.to}`"
+                    :x1="line.start.x"
+                    :y1="line.start.y"
+                    :x2="line.end.x"
+                    :y2="line.end.y"
+                    class="tamper-line"
+                    :class="{ 'tamper-line--lit': line.lit }"
+                  />
+                </svg>
 
-              <div
-                v-for="node in tamperCards"
-                :key="node.id"
-                class="tamper-node"
-                :data-guide="node.id === guideTamperId ? 'tamper-node' : null"
-                :class="{
-                  'tamper-node--lit': node.level > 0,
-                  'tamper-node--ready': node.canAfford,
-                  'tamper-node--locked': !node.requiresMet,
-                }"
-                :style="{
-                  left: `${tamperPositions[node.id].x}%`,
-                  top: `${tamperPositions[node.id].y}%`,
-                }"
-              >
-                <div class="tamper-node__head">
-                  <span class="tamper-node__glyph" aria-hidden="true">{{ node.glyph }}</span>
-                  <span class="tamper-node__name">{{ node.name }}</span>
-                  <span class="tamper-node__level">Lv {{ node.level }}/{{ node.maxLevel }}</span>
-                </div>
-                <p class="tamper-node__effect">{{ node.effect }}</p>
-                <div class="tamper-node__foot">
-                  <span class="tamper-node__cost">
-                    {{ node.isMax ? 'MAX' : `${formatNumber(node.nextCost).text} Root` }}
-                  </span>
-                  <button
-                    type="button"
-                    class="tamper-node__buy"
-                    :disabled="!node.canAfford"
-                    :title="node.requiresMet ? formatTextNumbers(node.description) : '需要先点亮前置节点'"
-                    @click="buyTamper(node)"
-                  >
-                    {{ node.isMax ? '已满' : node.requiresMet ? '编译' : '锁定' }}
-                  </button>
+                <div
+                  v-for="node in tamperCards"
+                  :key="node.id"
+                  class="tamper-node"
+                  :data-guide="node.id === guideTamperId ? 'tamper-node' : null"
+                  :class="{
+                    'tamper-node--lit': node.level > 0,
+                    'tamper-node--ready': node.canAfford,
+                    'tamper-node--locked': !node.requiresMet,
+                  }"
+                  :style="{
+                    left: `${tamperPositions[node.id].x}%`,
+                    top: `${tamperPositions[node.id].y}%`,
+                  }"
+                >
+                  <div class="tamper-node__head">
+                    <span class="tamper-node__glyph" aria-hidden="true">{{ node.glyph }}</span>
+                    <span class="tamper-node__name">{{ node.name }}</span>
+                    <span class="tamper-node__level">Lv {{ node.level }}/{{ node.maxLevel }}</span>
+                  </div>
+                  <p class="tamper-node__effect">{{ node.effect }}</p>
+                  <div class="tamper-node__foot">
+                    <span class="tamper-node__cost">
+                      <template v-if="node.isMax">MAX</template>
+                      <template v-else>
+                        <span class="tamper-node__cost-value">{{ formatNumber(node.nextCost).text }}</span>
+                        Root
+                      </template>
+                    </span>
+                    <button
+                      type="button"
+                      class="tamper-node__buy"
+                      :disabled="!node.canAfford"
+                      :title="node.requiresMet ? formatTextNumbers(node.description) : '需要先点亮前置节点'"
+                      @click="buyTamper(node)"
+                    >
+                      {{ node.isMax ? '已满' : node.requiresMet ? '编译' : '锁定' }}
+                    </button>
+                  </div>
                 </div>
               </div>
             </div>
