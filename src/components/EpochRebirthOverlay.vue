@@ -38,7 +38,7 @@ const FLOOD_RAGE_INTERVAL = 4
 const COMMAND_TYPE_MS = 40
 const COMMAND_ENTER_MS = 500
 const PURGE_BLACK_MS = 700
-const PURGE_RAGE_MS = 1100
+const PURGE_RAGE_MS = 2200
 const SINGULARITY_BLACKOUT_MS = 1000
 const SINGULARITY_STAGGER_MS = 950
 const SINGULARITY_HOLD_MS = 1700
@@ -878,6 +878,7 @@ onBeforeUnmount(() => {
         phase === 'rage' ||
         phase === 'singularity' ||
         phase === 'restoring',
+      'epoch-rebirth--rage': phase === 'rage',
       'epoch-rebirth--blackout':
         phase === 'singularity' || phase === 'restoring',
       'epoch-rebirth--restoring': phase === 'restoring',

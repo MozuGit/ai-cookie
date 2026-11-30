@@ -314,24 +314,69 @@
   z-index: 9;
   opacity: 0;
   pointer-events: none;
+  /* 红光只压在屏幕边缘 中心保持暗色 */
   background: radial-gradient(
-    circle at 50% 50%,
-    rgba(239, 68, 68, 0.24),
-    rgba(120, 0, 0, 0.72)
+    ellipse at 50% 50%,
+    rgba(120, 12, 20, 0) 44%,
+    rgba(150, 18, 28, 0.3) 78%,
+    rgba(200, 24, 36, 0.55) 100%
   );
-  mix-blend-mode: screen;
+  transition: opacity 0.45s ease;
 }
 
-/* 回车后 0.5s 的剧烈闪烁：白红爆闪，直到黑屏前一刻 */
-.epoch-rebirth__flash.is-burst {
-  opacity: 1;
-  background: radial-gradient(
-    circle at 50% 50%,
-    rgba(255, 245, 246, 0.95),
-    rgba(239, 68, 68, 0.85) 42%,
-    rgba(64, 0, 0, 0.92)
+/* 屏幕四周的红色警告框 */
+.epoch-rebirth__flash::before {
+  position: absolute;
+  inset: clamp(10px, 2.4vmin, 24px);
+  border: 1px solid rgba(248, 113, 113, 0.5);
+  box-shadow:
+    inset 0 0 80px rgba(190, 18, 30, 0.28),
+    inset 0 0 16px rgba(248, 113, 113, 0.18);
+  opacity: 0.85;
+  content: '';
+}
+
+/* 上下边缘的红色横向故障扫描线 */
+.epoch-rebirth__flash::after {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(255, 82, 82, 0.16) 0,
+    rgba(255, 82, 82, 0.16) 2px,
+    transparent 2px,
+    transparent 10px
   );
-  animation: epoch-flash-burst 0.14s steps(2, end) infinite;
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    #000 0,
+    rgba(0, 0, 0, 0.3) 14%,
+    transparent 30%,
+    transparent 70%,
+    rgba(0, 0, 0, 0.3) 86%,
+    #000 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    #000 0,
+    rgba(0, 0, 0, 0.3) 14%,
+    transparent 30%,
+    transparent 70%,
+    rgba(0, 0, 0, 0.3) 86%,
+    #000 100%
+  );
+  content: '';
+}
+
+/* 回车后的删除阶段：单次强闪 随后低频暗红呼吸 2.2s 自然停在微光 */
+.epoch-rebirth__flash.is-burst {
+  animation: epoch-flash-burst 2.2s ease-out 1 both;
+}
+
+/* 删除阶段轻微震屏 振幅递减 与闪光同长 自然归零 */
+.epoch-rebirth--rage .epoch-rebirth__terminal,
+.epoch-rebirth--rage .epoch-rebirth__stage {
+  animation: epoch-rage-shake 2.2s ease-out 1 both;
 }
 
 .epoch-rebirth--restoring .epoch-rebirth__flash {
@@ -342,6 +387,11 @@
     rgba(0, 0, 0, 0) 68%
   );
   animation: epoch-restore-flash 0.8s ease-out forwards;
+}
+
+.epoch-rebirth--restoring .epoch-rebirth__flash::before,
+.epoch-rebirth--restoring .epoch-rebirth__flash::after {
+  display: none;
 }
 
 .epoch-rebirth--delete .epoch-rebirth__rain,
@@ -398,8 +448,17 @@
 .epoch-rebirth--calm .epoch-rebirth__code-col,
 .epoch-rebirth--calm .epoch-rebirth__skip,
 .epoch-rebirth--calm .epoch-rebirth__command-caret,
-.epoch-rebirth--calm .epoch-rebirth__singularity-line {
+.epoch-rebirth--calm .epoch-rebirth__singularity-line,
+.epoch-rebirth--calm .epoch-rebirth__terminal,
+.epoch-rebirth--calm .epoch-rebirth__stage {
   animation: none !important;
+}
+
+/* 减少动态效果：删除所有红光 只保留黑屏文字 */
+.epoch-rebirth--calm .epoch-rebirth__flash,
+.epoch-rebirth--calm .epoch-rebirth__glitch,
+.epoch-rebirth--calm .epoch-rebirth__alarm {
+  display: none !important;
 }
 
 .epoch-rebirth-enter-active {
@@ -435,24 +494,58 @@
   }
 }
 
-@keyframes epoch-caret-blink {
-  0%,
-  49% {
-    opacity: 1;
-  }
-  50%,
-  100% {
+@keyframes epoch-flash-burst {
+  0% {
     opacity: 0;
+  }
+  5% {
+    opacity: 0.95;
+  }
+  13% {
+    opacity: 0.72;
+  }
+  24% {
+    opacity: 0.34;
+  }
+  44% {
+    opacity: 0.5;
+  }
+  62% {
+    opacity: 0.28;
+  }
+  100% {
+    opacity: 0.22;
   }
 }
 
-@keyframes epoch-flash-burst {
+@keyframes epoch-rage-shake {
   0%,
   100% {
-    opacity: 0.14;
+    transform: translate3d(0, 0, 0);
   }
-  50% {
-    opacity: 1;
+  4% {
+    transform: translate3d(-2.4px, 1.1px, 0);
+  }
+  9% {
+    transform: translate3d(2.1px, -1px, 0);
+  }
+  15% {
+    transform: translate3d(-1.7px, -0.8px, 0);
+  }
+  22% {
+    transform: translate3d(1.4px, 0.7px, 0);
+  }
+  31% {
+    transform: translate3d(-1px, 0.5px, 0);
+  }
+  42% {
+    transform: translate3d(0.7px, -0.4px, 0);
+  }
+  56% {
+    transform: translate3d(-0.4px, 0.3px, 0);
+  }
+  72% {
+    transform: translate3d(0.2px, -0.1px, 0);
   }
 }
 
@@ -547,12 +640,17 @@
   .epoch-rebirth__code-col,
   .epoch-rebirth__skip,
   .epoch-rebirth__command-caret,
-  .epoch-rebirth__singularity-line {
+  .epoch-rebirth__singularity-line,
+  .epoch-rebirth--rage .epoch-rebirth__terminal,
+  .epoch-rebirth--rage .epoch-rebirth__stage {
     animation: none !important;
   }
 
-  .epoch-rebirth__flash.is-burst {
+  .epoch-rebirth__flash,
+  .epoch-rebirth__glitch,
+  .epoch-rebirth__alarm {
     animation: none !important;
+    display: none !important;
   }
 }
 
@@ -719,11 +817,11 @@
 
 .epoch-rebirth--mid .epoch-rebirth__stage,
 .epoch-rebirth--mid .epoch-rebirth__code {
-  animation: epoch-quake 0.26s steps(2, end) infinite;
+  animation: epoch-quake 1.7s ease-in-out 2;
 }
 
 .epoch-rebirth--late .epoch-rebirth__code {
-  animation: epoch-quake-late 0.18s steps(2, end) infinite;
+  animation: epoch-quake-late 1.4s ease-in-out 2;
 }
 
 @keyframes epoch-alarm-breathe {
@@ -824,7 +922,8 @@
   .epoch-rebirth--mid .epoch-rebirth__code,
   .epoch-rebirth--late .epoch-rebirth__stage,
   .epoch-rebirth--late .epoch-rebirth__code,
-  .epoch-rebirth__alarm {
+  .epoch-rebirth__alarm,
+  .epoch-rebirth__alarm::after {
     animation: none !important;
   }
 
