@@ -19,6 +19,7 @@ import AchievementToast from './components/AchievementToast.vue'
 import AscensionBanner from './components/AscensionBanner.vue'
 import AscensionHub from './components/AscensionHub.vue'
 import EpochRebirthOverlay from './components/EpochRebirthOverlay.vue'
+import EpochEndingOverlay from './components/EpochEndingOverlay.vue'
 import AscensionCinematicOverlay from './components/AscensionCinematicOverlay.vue'
 import MobileCompatNotice from './components/MobileCompatNotice.vue'
 import OriginTree from './components/OriginTree.vue'
@@ -207,6 +208,8 @@ const {
   epochMemoirStats,
   epochRebirth,
   completeEpochRebirth,
+  epochEnding,
+  closeEpochEnding,
   lifetimeRootEarned,
   lifetimeOriginEarned,
   ascensionNotice,
@@ -3666,6 +3669,14 @@ onBeforeUnmount(() => {
           :memoir-stats="epochMemoirStats"
           @complete="completeEpochRebirth"
           @skip="completeEpochRebirth"
+        />
+      </Transition>
+
+      <Transition name="epoch-ending">
+        <EpochEndingOverlay
+          v-if="epochEnding"
+          :reduced="reducedMotion"
+          @close="closeEpochEnding"
         />
       </Transition>
 

@@ -1,0 +1,236 @@
+.epoch-ending {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: max(24px, env(safe-area-inset-top)) 5vw
+    max(24px, env(safe-area-inset-bottom));
+  overflow-y: auto;
+  color: #d1fae5;
+  font-family: var(--site-font);
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
+
+.epoch-ending__veil {
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(
+      ellipse at 50% 42%,
+      rgba(16, 185, 129, 0.16),
+      rgba(0, 0, 0, 0) 62%
+    ),
+    rgba(0, 0, 0, 0.92);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}
+
+.epoch-ending__panel {
+  position: relative;
+  width: min(1720px, 94vw);
+  margin: auto;
+  padding: clamp(28px, 5vh, 64px) clamp(20px, 4vw, 56px);
+  text-align: center;
+}
+
+.epoch-ending__title {
+  margin: 0;
+  color: #ecfdf5;
+  font-size: clamp(22px, 2.9vw, 54px);
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: 0.08em;
+  text-shadow:
+    0 0 18px rgba(52, 211, 153, 0.9),
+    0 0 60px rgba(16, 185, 129, 0.55),
+    0 0 130px rgba(16, 185, 129, 0.35);
+  animation: epoch-ending-title-glow 4.2s ease-in-out infinite;
+}
+
+.epoch-ending__sub {
+  margin: clamp(22px, 3.4vh, 40px) 0 0;
+  color: #a7f3d0;
+  font-size: clamp(15px, 1.35vw, 22px);
+  font-weight: 500;
+  line-height: 1.7;
+  letter-spacing: 0.12em;
+  text-shadow: 0 0 14px rgba(52, 211, 153, 0.45);
+}
+
+.epoch-ending__note {
+  max-width: 62em;
+  margin: clamp(16px, 2.4vh, 28px) auto 0;
+  color: rgba(110, 231, 183, 0.82);
+  font-size: clamp(12px, 1vw, 15px);
+  line-height: 1.9;
+  letter-spacing: 0.06em;
+  text-shadow: 0 0 10px rgba(16, 185, 129, 0.28);
+}
+
+.epoch-ending__title,
+.epoch-ending__sub,
+.epoch-ending__note {
+  opacity: 0;
+  transform: translateY(16px);
+  filter: blur(8px);
+  transition:
+    opacity 0.9s ease,
+    transform 0.9s ease,
+    filter 0.9s ease;
+}
+
+.epoch-ending__title.is-on,
+.epoch-ending__sub.is-on,
+.epoch-ending__note.is-on {
+  opacity: 1;
+  transform: translateY(0);
+  filter: blur(0);
+}
+
+.epoch-ending__cta {
+  min-width: min(320px, 82vw);
+  min-height: 52px;
+  margin-top: clamp(26px, 4.5vh, 52px);
+  padding: 0.95rem 2.4rem;
+  border: 1px solid rgba(52, 211, 153, 0.75);
+  background: rgba(6, 30, 22, 0.82);
+  color: #ecfdf5;
+  font: inherit;
+  font-size: clamp(14px, 1.05vw, 17px);
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  cursor: pointer;
+  text-shadow: 0 0 12px rgba(52, 211, 153, 0.8);
+  box-shadow:
+    0 0 28px rgba(16, 185, 129, 0.35),
+    inset 0 0 22px rgba(16, 185, 129, 0.16);
+  animation: epoch-ending-cta-pulse 2.8s ease-in-out infinite;
+  transition:
+    background 0.2s ease,
+    box-shadow 0.2s ease,
+    color 0.2s ease;
+}
+
+.epoch-ending__cta:hover {
+  background: rgba(6, 60, 40, 0.92);
+  color: #fff;
+  box-shadow:
+    0 0 42px rgba(16, 185, 129, 0.6),
+    inset 0 0 26px rgba(16, 185, 129, 0.28);
+}
+
+.epoch-ending__cta:focus-visible {
+  outline: 2px solid #6ee7b7;
+  outline-offset: 4px;
+}
+
+.epoch-ending-enter-active {
+  transition: opacity 0.9s ease;
+}
+
+.epoch-ending-leave-active {
+  transition: opacity 0.6s ease;
+}
+
+.epoch-ending-enter-from,
+.epoch-ending-leave-to {
+  opacity: 0;
+}
+
+/* 减少动态效果：立即呈现 关闭光环与位移动画 */
+.epoch-ending--calm .epoch-ending__title,
+.epoch-ending--calm .epoch-ending__sub,
+.epoch-ending--calm .epoch-ending__note {
+  transition: none;
+  transform: none;
+  filter: none;
+}
+
+.epoch-ending--calm .epoch-ending__title,
+.epoch-ending--calm .epoch-ending__cta {
+  animation: none;
+}
+
+@keyframes epoch-ending-title-glow {
+  0%,
+  100% {
+    text-shadow:
+      0 0 18px rgba(52, 211, 153, 0.9),
+      0 0 60px rgba(16, 185, 129, 0.55),
+      0 0 130px rgba(16, 185, 129, 0.35);
+  }
+  50% {
+    text-shadow:
+      0 0 26px rgba(94, 234, 175, 1),
+      0 0 80px rgba(16, 185, 129, 0.7),
+      0 0 160px rgba(16, 185, 129, 0.45);
+  }
+}
+
+@keyframes epoch-ending-cta-pulse {
+  0%,
+  100% {
+    box-shadow:
+      0 0 24px rgba(16, 185, 129, 0.28),
+      inset 0 0 18px rgba(16, 185, 129, 0.14);
+  }
+  50% {
+    box-shadow:
+      0 0 36px rgba(16, 185, 129, 0.48),
+      inset 0 0 24px rgba(16, 185, 129, 0.22);
+  }
+}
+
+@media (max-width: 720px) {
+  .epoch-ending {
+    padding: max(20px, env(safe-area-inset-top)) 6vw
+      max(20px, env(safe-area-inset-bottom));
+  }
+
+  .epoch-ending__panel {
+    width: 100%;
+    padding: 24px 2vw;
+  }
+
+  .epoch-ending__title {
+    font-size: 19px;
+    letter-spacing: 0.05em;
+    line-height: 1.45;
+  }
+
+  .epoch-ending__sub {
+    margin-top: 20px;
+    font-size: 13.5px;
+    letter-spacing: 0.08em;
+  }
+
+  .epoch-ending__note {
+    font-size: 11.5px;
+    line-height: 1.85;
+  }
+
+  .epoch-ending__cta {
+    width: 100%;
+    max-width: 320px;
+    min-height: 50px;
+    letter-spacing: 0.16em;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .epoch-ending__title,
+  .epoch-ending__sub,
+  .epoch-ending__note {
+    transition: none !important;
+    transform: none !important;
+    filter: none !important;
+  }
+
+  .epoch-ending__title,
+  .epoch-ending__cta {
+    animation: none !important;
+  }
+}

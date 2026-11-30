@@ -1177,6 +1177,7 @@ export function useGameState() {
   const totalCollapses = ref(0)
   const epochRestarts = ref(0)
   const epochRebirth = ref(null)
+  const epochEnding = ref(false)
   const lifetimeAscensions = ref(0)
   const lifetimeRootEarned = ref(0)
   const lifetimeOriginEarned = ref(0)
@@ -4746,11 +4747,16 @@ export function useGameState() {
       `[SYS] 重构完成 | 重启纪元 | +${formatNumber(gain)} 起源代码`,
       'online',
     )
+    if (epochRestarts.value === 1) epochEnding.value = true
 
     window.clearTimeout(saveTimer)
     saveTimer = null
     persistGame()
     return gain
+  }
+
+  function closeEpochEnding() {
+    epochEnding.value = false
   }
 
   function isBlackDomainActive() {
@@ -7586,6 +7592,7 @@ export function useGameState() {
     totalCollapses,
     epochRestarts,
     epochRebirth,
+    epochEnding,
     epochMemoirStats,
     lifetimeAscensions,
     lifetimeRootEarned,
@@ -7717,6 +7724,7 @@ export function useGameState() {
     completeAscensionCinematic,
     restartEpoch,
     completeEpochRebirth,
+    closeEpochEnding,
     startChallenge,
     exitChallenge,
     completeChallenge,
