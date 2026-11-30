@@ -135,7 +135,6 @@ const {
   automation,
   automationLogs,
   autoBuyNodeActive,
-  matrixAutoClickPulse,
   matrixAutoClickRate,
   effectiveAutoClickRate,
   runBaseAutoClick,
@@ -266,8 +265,8 @@ let popSequence = 0
 const resourcePulse = ref(false)
 const cpsPulse = ref(false)
 const coreTap = ref(false)
-const coreAutoPulse = ref(false)
 const coreTriggerEl = ref(null)
+const clickGainParts = computed(() => formatNumber(clickGain.value))
 const leftFlash = ref(false)
 const middleFlash = ref(false)
 const rightFlash = ref(false)
@@ -2002,27 +2001,6 @@ watch(bestAscensionTier, (tier, previous) => {
   }
 })
 
-function isCoreInViewport() {
-  const el = coreTriggerEl.value?.el
-  if (!el) return false
-  const rect = el.getBoundingClientRect()
-  return (
-    rect.width > 0 &&
-    rect.height > 0 &&
-    rect.bottom > 0 &&
-    rect.right > 0 &&
-    rect.top < window.innerHeight &&
-    rect.left < window.innerWidth
-  )
-}
-
-watch(matrixAutoClickPulse, () => {
-  if (document.visibilityState !== 'visible') return
-  playSound('auto-click')
-  if (reducedMotion.value || !isCoreInViewport()) return
-  triggerFeedback(coreAutoPulse, 240)
-})
-
 watch(reducedMotion, (reduce) => {
   document.documentElement.classList.toggle('reduce-motion', reduce)
   resetBassVisual()
@@ -2576,11 +2554,10 @@ onBeforeUnmount(() => {
         <div class="core-stage__disc">
           <MainCore
             ref="coreTriggerEl"
-            :gain-text="formatNumber(clickGain).text"
+            :gain="clickGainParts"
             :locked="coreClickLocked"
             :crisis="isCrisis"
             :tap="coreTap"
-            :auto-pulse="coreAutoPulse"
             :pops="corePops"
             :rings="coreRings"
             :aria-label="
@@ -2596,21 +2573,18 @@ onBeforeUnmount(() => {
 
         <div class="core-stage__below">
           <div class="core-stage__manual">
-            <span class="manual-dot" aria-hidden="true"></span>
-            {{
-              greedySchedulerOwned
-                ? `手动输入 // 每次 5% 产出${computeSiphonOwned ? ' + 虹吸 1 秒 CPS' : ''} = ${formatNumber(clickGain).text} CU`
-                : computeSiphonOwned
-                  ? `手动输入 // 每次虹吸 1 秒 CPS = ${formatNumber(clickGain).text} CU`
-                  : `手动输入 // 每次 +${formatNumber(clickGain).text} CU`
-            }}
-            <span class="text-[9px] tracking-[0.06em] text-slate-500">
-              [ 自动点击 // {{ effectiveAutoClickRate }}次/秒 ]
+            <span class="core-stage__manual-copy">
+              <span class="manual-dot" aria-hidden="true"></span>
+              {{
+                greedySchedulerOwned
+                  ? `手动输入 // 每次 5% 产出${computeSiphonOwned ? ' + 虹吸 1 秒 CPS' : ''} = ${clickGainParts.text} CU`
+                  : computeSiphonOwned
+                    ? `手动输入 // 每次虹吸 1 秒 CPS = ${clickGainParts.text} CU`
+                    : `手动输入 // 每次 +${clickGainParts.text} CU`
+              }}
             </span>
-            <span
-              v-if="matrixAutoClickRate > 0"
-              class="border border-emerald-500/55 bg-emerald-500/[0.08] px-1.5 py-0.5 text-[9px] text-emerald-300"
-            >
+            <span class="core-stage__manual-auto">[ 自动点击 // {{ effectiveAutoClickRate }}次/秒 ]</span>
+            <span v-if="matrixAutoClickRate > 0" class="core-stage__manual-ac">
               AC 自动点击 {{ matrixAutoClickRate }}/s
             </span>
           </div>

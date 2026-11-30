@@ -324,9 +324,13 @@
   position: relative;
   z-index: 3;
   display: flex;
+  width: 100%;
+  max-width: 100%;
   flex-direction: column;
   gap: 2px;
   align-items: center;
+  padding-inline: 6%;
+  box-sizing: border-box;
   text-align: center;
 }
 
@@ -348,17 +352,41 @@
 }
 
 .main-core__gain {
+  --gain-size: clamp(1.7rem, 2.7vw, 2.3rem);
+  max-width: 100%;
   margin-top: 2px;
   color: #a7f3d0;
-  font-size: clamp(1.7rem, 2.7vw, 2.3rem);
+  font-size: var(--gain-size);
   font-variant-numeric: tabular-nums;
   font-weight: 800;
   letter-spacing: -0.02em;
   line-height: 1;
+  white-space: nowrap;
   text-shadow:
     0 0 16px rgba(52, 211, 153, 0.8),
     0 0 36px rgba(16, 185, 129, 0.4);
   transition: color 0.2s ease, text-shadow 0.2s ease;
+}
+
+/* 大数分级缩号 | 数值与单位分开渲染 单位更小 */
+.main-core__gain--md {
+  --gain-size: clamp(1.3rem, 2vw, 1.85rem);
+}
+
+.main-core__gain--sm {
+  --gain-size: clamp(1rem, 1.55vw, 1.4rem);
+}
+
+.main-core__gain--xs {
+  --gain-size: clamp(0.82rem, 1.2vw, 1.1rem);
+  letter-spacing: 0;
+}
+
+.main-core__gain-unit {
+  margin-left: 0.06em;
+  font-size: 0.62em;
+  font-weight: 700;
+  letter-spacing: 0;
 }
 
 .main-core__sub {
@@ -446,10 +474,6 @@
 
 .main-core--tap .main-core__flash {
   animation: main-core-flash 0.34s ease-out;
-}
-
-.main-core--auto:not(.main-core--crisis) .main-core__body {
-  animation: main-core-auto 0.36s ease-out;
 }
 
 /* ---------- 锁定 ---------- */
@@ -655,21 +679,6 @@
   }
 }
 
-@keyframes main-core-auto {
-  0% {
-    filter: brightness(1);
-    transform: rotateX(10deg) rotateY(-9deg) scale(1);
-  }
-  35% {
-    filter: brightness(1.16);
-    transform: rotateX(10deg) rotateY(-9deg) scale(1.015);
-  }
-  100% {
-    filter: brightness(1);
-    transform: rotateX(10deg) rotateY(-9deg) scale(1);
-  }
-}
-
 @keyframes main-core-flash {
   0% {
     opacity: 0;
@@ -762,7 +771,19 @@
   }
 
   .main-core__gain {
-    font-size: 1.65rem;
+    --gain-size: 1.65rem;
+  }
+
+  .main-core__gain--md {
+    --gain-size: 1.3rem;
+  }
+
+  .main-core__gain--sm {
+    --gain-size: 1.02rem;
+  }
+
+  .main-core__gain--xs {
+    --gain-size: 0.86rem;
   }
 }
 
@@ -779,7 +800,6 @@
   .main-core__glitch,
   .main-core--tap .main-core__body,
   .main-core--tap .main-core__flash,
-  .main-core--auto .main-core__body,
   .main-core--crisis .main-core__body {
     animation: none !important;
   }
@@ -795,7 +815,6 @@ html.reduce-motion .main-core__scan,
 html.reduce-motion .main-core__glitch,
 html.reduce-motion .main-core--tap .main-core__body,
 html.reduce-motion .main-core--tap .main-core__flash,
-html.reduce-motion .main-core--auto .main-core__body,
 html.reduce-motion .main-core--crisis .main-core__body {
   animation: none !important;
 }

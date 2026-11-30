@@ -1,12 +1,14 @@
 <script setup>
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 
-defineProps({
-  gainText: { type: String, default: '10' },
+const props = defineProps({
+  gain: {
+    type: Object,
+    default: () => ({ value: '10', unit: '', text: '10' }),
+  },
   locked: { type: Boolean, default: false },
   crisis: { type: Boolean, default: false },
   tap: { type: Boolean, default: false },
-  autoPulse: { type: Boolean, default: false },
   pops: { type: Array, default: () => [] },
   rings: { type: Array, default: () => [] },
   ariaLabel: { type: String, default: 'AI 核心芯片' },
@@ -14,6 +16,15 @@ defineProps({
 
 const emit = defineEmits(['core-click', 'hold-start', 'hold-cancel'])
 const buttonEl = ref(null)
+
+// 收益字符越长字号越小 | 防止大数溢出芯片深色底
+const gainClass = computed(() => {
+  const length = `${props.gain.value ?? ''}${props.gain.unit ?? ''}`.length
+  if (length > 9) return 'main-core__gain--xs'
+  if (length > 7) return 'main-core__gain--sm'
+  if (length > 5) return 'main-core__gain--md'
+  return ''
+})
 
 function handleClick(event) {
   emit('core-click', event)
@@ -37,7 +48,6 @@ defineExpose({ el: buttonEl })
     class="main-core"
     :class="{
       'main-core--tap': tap,
-      'main-core--auto': autoPulse,
       'main-core--locked': locked,
       'main-core--crisis': crisis,
     }"
@@ -74,7 +84,10 @@ defineExpose({ el: buttonEl })
               {{ locked ? 'LINK ISOLATED' : 'AI CORE // SILICON' }}
             </span>
             <span class="main-core__title">{{ locked ? '核心封锁' : '点击核心' }}</span>
-            <span class="main-core__gain">{{ locked ? '×' : `+${gainText}` }}</span>
+            <span class="main-core__gain" :class="gainClass">{{ locked ? '×' : `+${gain.value}` }}<span
+                v-if="!locked && gain.unit"
+                class="main-core__gain-unit"
+              >{{ gain.unit }}</span></span>
             <span class="main-core__sub">{{ locked ? '点击禁用' : 'CU / CLICK' }}</span>
           </span>
         </span>
@@ -100,7 +113,7 @@ defineExpose({ el: buttonEl })
       :style="{ left: `${pop.x}%`, top: `${pop.y}%` }"
       aria-hidden="true"
     >
-      +{{ gainText }}
+      +{{ gain.text }}
     </span>
   </button>
 </template>
