@@ -17,8 +17,17 @@ html.reduce-motion .core-pop,
 html.reduce-motion .core-ring,
 html.reduce-motion .crisis-flash-layer,
 html.reduce-motion .crisis-frame,
-html.reduce-motion .matrix-awaken__flash {
+html.reduce-motion .matrix-awaken__flash,
+html.reduce-motion .asc-overload__rig,
+html.reduce-motion .asc-overload__glitch,
+html.reduce-motion .asc-overload__warnings,
+html.reduce-motion .asc-overload__blast,
+html.reduce-motion .asc-overload__black {
   display: none !important;
+}
+
+html.reduce-motion body.asc-cine--overload .main-core__float {
+  animation: none !important;
 }
 
 html.reduce-motion .matrix-cell--breakthrough,

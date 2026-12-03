@@ -676,6 +676,29 @@ function playReductionCinematicAudio(duration) {
   })
 }
 
+function playOverloadGlass(at) {
+  for (let index = 0; index < 7; index += 1) {
+    createNoise({
+      type: 'highpass',
+      frequency: 4200 + Math.random() * 4200,
+      q: 1.2,
+      duration: 0.018 + Math.random() * 0.05,
+      gain: 0.05 + Math.random() * 0.05,
+      delay: at + Math.random() * 0.09,
+      kind: 'ascension-cine',
+    })
+  }
+  createTone({
+    type: 'triangle',
+    from: 2600,
+    to: 1100,
+    duration: 0.13,
+    gain: 0.05,
+    delay: at,
+    kind: 'ascension-cine',
+  })
+}
+
 function playOverloadCinematicAudio(duration) {
   let cursor = 0
   for (let index = 0; index < 10; index += 1) {
@@ -721,19 +744,24 @@ function playOverloadCinematicAudio(duration) {
       kind: 'ascension-cine',
     })
   }
-  const flashBase = duration * 0.56
-  for (let index = 0; index < 3; index += 1) {
+  // 物理裂痕 | 玻璃碎裂与引脚短路嘶鸣
+  playOverloadGlass(duration * 0.22)
+  playOverloadGlass(duration * 0.34)
+  playOverloadGlass(duration * 0.43)
+  playOverloadGlass(duration * 0.52)
+  for (let index = 0; index < 14; index += 1) {
     createNoise({
       type: 'bandpass',
-      frequency: 5200,
-      q: 4,
-      duration: 0.07,
-      gain: 0.1,
-      delay: flashBase + index * duration * 0.12,
+      frequency: 3800 + (index % 5) * 1100,
+      q: 3.4,
+      duration: 0.02 + (index % 3) * 0.014,
+      gain: 0.06 + (index % 4) * 0.014,
+      delay: duration * 0.16 + ((index * 0.21) % Math.max(0.5, duration * 0.7)),
       kind: 'ascension-cine',
     })
   }
-  const dropAt = Math.max(0.4, duration - 0.65)
+  // 熔断爆炸 | 最后 0.5s 白光炸裂 与覆盖层 91.6% 时间轴对齐
+  const dropAt = Math.max(0.4, duration - 0.34)
   createTone({
     type: 'sine',
     from: 130,
@@ -752,24 +780,45 @@ function playOverloadCinematicAudio(duration) {
     delay: dropAt,
     kind: 'ascension-cine',
   })
+  createTone({
+    type: 'square',
+    from: 72,
+    to: 28,
+    duration: 0.55,
+    gain: 0.18,
+    delay: dropAt,
+    kind: 'ascension-cine',
+  })
   createNoise({
     type: 'lowpass',
-    frequency: 620,
-    frequencyTo: 80,
+    frequency: 680,
+    frequencyTo: 70,
     q: 0.8,
-    duration: 1.1,
-    gain: 0.32,
+    duration: 1.2,
+    gain: 0.38,
     delay: dropAt,
     kind: 'ascension-cine',
   })
   createNoise({
     type: 'highpass',
-    frequency: 3200,
-    duration: 0.16,
-    gain: 0.2,
+    frequency: 3600,
+    duration: 0.18,
+    gain: 0.26,
     delay: dropAt,
     kind: 'ascension-cine',
   })
+  // 玻璃碎片落地 | 爆炸后 0.05 到 0.3s 的细碎高频
+  for (let index = 0; index < 8; index += 1) {
+    createNoise({
+      type: 'highpass',
+      frequency: 5200 + Math.random() * 3600,
+      q: 1.1,
+      duration: 0.02 + Math.random() * 0.05,
+      gain: 0.04 + Math.random() * 0.05,
+      delay: dropAt + 0.05 + Math.random() * 0.26,
+      kind: 'ascension-cine',
+    })
+  }
 }
 
 function playCollapseCinematicAudio(duration, state) {
